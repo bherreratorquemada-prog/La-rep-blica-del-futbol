@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { Inter, Oswald } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import CookieConsent from "@/components/CookieConsent";
+import { site } from "@/lib/site";
+
+const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald", weight: ["400", "500", "600", "700"], display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: "LA REPÚBLICA DEL FÚTBOL — El fútbol pertenece a quienes lo sienten", template: "%s | LA REPÚBLICA DEL FÚTBOL" },
+  description: site.description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "LA REPÚBLICA DEL FÚTBOL",
+    description: site.description,
+    url: "/",
+    siteName: site.name,
+    locale: "es_ES",
+    type: "website",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "LA REPÚBLICA DEL FÚTBOL — El fútbol pertenece a quienes lo sienten" }],
+  },
+  twitter: { card: "summary_large_image", title: "LA REPÚBLICA DEL FÚTBOL", description: site.description, images: ["/opengraph-image"] },
+  robots: { index: true, follow: true },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icon", sizes: "64x64", type: "image/png" }], apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }] },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  inLanguage: "es-ES",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es" className={`${oswald.variable} ${inter.variable}`}>
+      <body className="min-h-screen antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#d4af37] focus:px-4 focus:py-2 focus:font-bold focus:text-black">
+          Saltar al contenido
+        </a>
+        <Header />
+        <main id="contenido">{children}</main>
+        <Footer />
+        <CookieConsent />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,31 @@
+"use client";
+import { useEffect } from "react";
+
+export default function Cookies() {
+  useEffect(() => { document.title = "Política de cookies | LA REPÚBLICA DEL FÚTBOL"; }, []);
+  return (
+    <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase">Política de cookies</h1>
+      <div className="prose-legal mt-6">
+        <h2>Qué son</h2>
+        <p>Las cookies y tecnologías similares (como el almacenamiento local del navegador) guardan información en tu dispositivo. Solo activamos las no necesarias con tu consentimiento previo.</p>
+        <h2>Categorías que usamos o podemos usar</h2>
+        <ul>
+          <li><strong>Necesarias:</strong> funcionamiento básico y recordar tu elección de consentimiento. No requieren permiso.</li>
+          <li><strong>Analíticas:</strong> Google Analytics 4, solo si está configurado y las aceptas. Miden visitas y secciones más usadas.</li>
+          <li><strong>Publicitarias:</strong> Google AdSense y sus socios, solo si está configurado y las aceptas. Pueden mostrar anuncios personalizados o no personalizados según tu elección.</li>
+          <li><strong>Personalización:</strong> recordar preferencias como tu equipo favorito.</li>
+        </ul>
+        <h2>Cómo cambiar tu elección</h2>
+        <p>Puedes aceptar, rechazar o configurar cada categoría, y retirar tu consentimiento en cualquier momento:</p>
+        <p>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("lrf:open-cookies"))}
+            className="btn-gold min-h-12 rounded-full px-6">Configurar cookies</button>
+        </p>
+        <p>También puedes borrar las cookies desde los ajustes de tu navegador. Ten en cuenta que, si rechazas las publicitarias, seguirás viendo la web igual; simplemente no se cargarán anuncios basados en cookies.</p>
+        <h2>Proveedores</h2>
+        <p>Google (Analytics y AdSense) actúa como proveedor externo cuando esos servicios están activos y consentidos. Su tratamiento se rige también por las políticas de Google.</p>
+      </div>
+    </section>
+  );
+}

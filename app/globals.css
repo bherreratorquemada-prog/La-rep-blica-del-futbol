@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-carbon: #0b0b0d;
+  --color-carbon-2: #141417;
+  --color-carbon-3: #1d1d21;
+  --color-gold: #d4af37;
+  --color-gold-2: #f0d98c;
+  --color-blood: #8b1e1e;
+  --color-blood-2: #b91c1c;
+  --font-display: var(--font-oswald), "Arial Narrow", sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-carbon); color: #f5f5f4; font-family: var(--font-body); }
+::selection { background: var(--color-gold); color: #0b0b0d; }
+
+.gold-text {
+  background: linear-gradient(100deg, #9a7b1e, #f0d98c 45%, #d4af37 70%, #9a7b1e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.gold-line { background: linear-gradient(90deg, transparent, #d4af37, transparent); height: 1px; }
+.card {
+  background: linear-gradient(160deg, #17171b, #101013);
+  border: 1px solid #2a2a30; border-radius: 1rem;
+  transition: transform .25s ease, border-color .25s ease;
+}
+.card:hover { transform: translateY(-3px); border-color: #d4af3766; }
+.btn-gold {
+  background: linear-gradient(100deg, #b8912a, #f0d98c, #d4af37);
+  color: #141005; font-weight: 700;
+  transition: filter .2s ease, transform .2s ease;
+}
+.btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+:focus-visible { outline: 3px solid #f0d98c; outline-offset: 2px; border-radius: 4px; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .7s ease both; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker 30s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .ticker-track { animation: none; }
+  html { scroll-behavior: auto; }
+}
+.prose-legal h2 { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: .02em; color: #f0d98c; margin: 1.8rem 0 .6rem; text-transform: uppercase; }
+.prose-legal p, .prose-legal li { color: #d6d3d1; line-height: 1.7; margin-bottom: .7rem; }
+.prose-legal ul { list-style: disc; padding-left: 1.4rem; }
+.prose-legal a { color: #f0d98c; text-decoration: underline; }
+.pending { background: #8b1e1e33; border: 1px dashed #b91c1c; padding: .1rem .4rem; border-radius: .35rem; color: #fecaca; font-weight: 600; }

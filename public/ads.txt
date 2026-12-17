@@ -1,0 +1,4 @@
+# ads.txt de LA REPÚBLICA DEL FÚTBOL
+# Cuando Google AdSense apruebe el sitio, sustituye este comentario por la línea
+# oficial que te dé Google, con este formato (no inventes el identificador):
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

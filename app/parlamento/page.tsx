@@ -1,15 +1,15 @@
 import SectionHero from "@/components/SectionHero";
 import VoteCard from "@/components/VoteCard";
 import AdSlot from "@/components/AdSlot";
-import { polls } from "@/lib/data";
+import { polls } from "@/lib/polls";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta("Parlamento: votaciones del fútbol español", "Vota las grandes decisiones del fútbol español: VAR, ascensos, formato de liga y más. Votaciones de demostración.", "/parlamento");
+export const metadata = pageMeta("Parlamento: votaciones del fútbol español", "Vota las grandes decisiones del fútbol español: VAR, ascensos, formato de liga y más. Votos reales de los lectores.", "/parlamento");
 
 export default function Parlamento() {
   return (
     <>
-      <SectionHero kicker="Democracia futbolística" title="Parlamento" lead="Aquí la afición legisla. Cada voto cuenta y cada debate importa. Votaciones de demostración: pronto, con cuentas reales y resultados en vivo." />
+      <SectionHero kicker="Democracia futbolística" title="Parlamento" lead="Aquí la afición legisla. Cada voto cuenta: los recuentos son los votos reales de los lectores, sin cifras de partida." />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-2">
         {polls.map((p) => <VoteCard key={p.id} poll={p} />)}
         <article className="card flex flex-col justify-center p-6">

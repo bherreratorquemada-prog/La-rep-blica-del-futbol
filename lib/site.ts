@@ -17,6 +17,8 @@ export const nav = [
   { href: "/bolsa-del-futbol", label: "Bolsa del Fútbol" },
   { href: "/guerra-de-aficiones", label: "Guerra de Aficiones" },
   { href: "/laboratorio", label: "Laboratorio" },
+  { href: "/resultados", label: "Resultados" },
+  { href: "/articulos", label: "Artículos" },
   { href: "/mi-republica", label: "Mi República" },
 ] as const;
 

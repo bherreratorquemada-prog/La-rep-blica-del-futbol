@@ -1,42 +1,6 @@
-// Datos ficticios de demostración. No son resultados, cotizaciones ni noticias reales.
+// Datos ficticios de demostración (Bolsa, ranking, multiverso, quiz).
+// Las votaciones reales viven en lib/polls.ts y los datos de liga en lib/football.ts.
 export const DEMO = "Datos de demostración";
-
-export const featuredPoll = {
-  id: "poll-derbi",
-  question: "¿Quién manda esta temporada en Primera?",
-  options: [
-    { id: "a", label: "El líder actual", votes: 4210 },
-    { id: "b", label: "El perseguidor", votes: 3865 },
-    { id: "c", label: "La sorpresa del año", votes: 1975 },
-  ],
-};
-
-export const polls = [
-  featuredPoll,
-  {
-    id: "poll-var",
-    question: "¿El VAR debería escucharse en directo en el estadio?",
-    options: [
-      { id: "si", label: "Sí, transparencia total", votes: 5120 },
-      { id: "no", label: "No, se pierde la magia", votes: 2340 },
-    ],
-  },
-  {
-    id: "poll-segunda",
-    question: "¿Cuántos equipos deberían ascender de Segunda?",
-    options: [
-      { id: "tres", label: "Tres, como ahora", votes: 3010 },
-      { id: "cuatro", label: "Cuatro, más emoción", votes: 2890 },
-    ],
-  },
-];
-
-export const controversy = {
-  title: "Polémica de la semana: el penalti que dividió al país",
-  body: "Una mano en el área, tres minutos de revisión y dos aficiones convencidas de tener razón. El Tribunal Supremo de la República dicta sentencia con vuestros votos.",
-  guilty: 58,
-  innocent: 42,
-};
 
 export const fanRanking = [
   { team: "Afición del Norte", points: 9840, trend: "+2" },
@@ -44,12 +8,6 @@ export const fanRanking = [
   { team: "Afición Mediterránea", points: 9204, trend: "+1" },
   { team: "Afición del Sur", points: 8870, trend: "=" },
   { team: "Afición Insular", points: 8432, trend: "+3" },
-];
-
-export const news = [
-  { tag: "Primera", title: "La jornada que puede cambiar el liderato", excerpt: "Tres partidos, dos puntos de diferencia y un domingo de infarto. Así llega la parte alta de la tabla.", minutes: 4 },
-  { tag: "Segunda", title: "Segunda División: la liga más igualada de Europa", excerpt: "Del playoff al descenso hay menos distancia que nunca. Repasamos la zona caliente.", minutes: 5 },
-  { tag: "Comunidad", title: "10.000 votos en el Parlamento en una semana", excerpt: "La afición ha hablado: estas son las decisiones más votadas de la República.", minutes: 3 },
 ];
 
 export const market = [

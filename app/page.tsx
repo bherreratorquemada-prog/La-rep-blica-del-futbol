@@ -1,7 +1,11 @@
 import Link from "next/link";
 import VoteCard from "@/components/VoteCard";
 import AdSlot from "@/components/AdSlot";
-import { controversy, fanRanking, featuredPoll, market, news, DEMO } from "@/lib/data";
+import { fanRanking, market, DEMO } from "@/lib/data";
+import { featuredPoll } from "@/lib/polls";
+import VerdictSummary from "@/components/VerdictSummary";
+import { getLeagues, monogram } from "@/lib/football";
+import { articles, readingMinutes } from "@/lib/articles";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -19,7 +23,8 @@ const sections = [
   { href: "/laboratorio", title: "Laboratorio", desc: "Juegos, trivias y desafíos para demostrar lo que sabes." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { primera } = await getLeagues();
   return (
     <>
       {/* Ticker de la Bolsa (demo) */}
@@ -49,7 +54,7 @@ export default function Home() {
             <Link href="/laboratorio" className="btn-gold inline-flex min-h-13 items-center rounded-full px-8 py-3.5 text-lg">Jugar ahora</Link>
             <Link href="/parlamento" className="inline-flex min-h-13 items-center rounded-full border border-[#d4af37] px-8 py-3.5 text-lg font-semibold text-[#f0d98c] transition hover:bg-[#d4af37]/10">Votar en el Parlamento</Link>
           </div>
-          <p className="mt-5 text-xs uppercase tracking-widest text-stone-500">{DEMO}: noticias, votos y cotizaciones ficticias</p>
+          <p className="mt-5 text-xs uppercase tracking-widest text-stone-500">Votaciones reales de lectores · Artículos editoriales · Bolsa y ranking de demostración</p>
         </div>
       </section>
 
@@ -73,20 +78,28 @@ export default function Home() {
       {/* Votación + polémica */}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2">
         <VoteCard poll={featuredPoll} />
-        <article className="card border-[#8b1e1e]/60 p-6" style={{ background: "linear-gradient(160deg,#221014,#101013)" }}>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-300">Tribunal Supremo · Demo</p>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold">{controversy.title}</h3>
-          <p className="mt-3 leading-relaxed text-stone-300">{controversy.body}</p>
-          <div className="mt-5" role="img" aria-label={`Veredicto de demostración: ${controversy.guilty}% culpable, ${controversy.innocent}% inocente`}>
-            <div className="flex h-4 overflow-hidden rounded-full">
-              <div className="bg-[#b91c1c]" style={{ width: `${controversy.guilty}%` }} />
-              <div className="bg-[#d4af37]" style={{ width: `${controversy.innocent}%` }} />
-            </div>
-            <p className="mt-2 flex justify-between text-sm"><span className="text-red-300">Culpable {controversy.guilty}%</span><span className="text-[#f0d98c]">Inocente {controversy.innocent}%</span></p>
-          </div>
-          <Link href="/tribunal-supremo" className="mt-5 inline-block font-semibold text-[#f0d98c]">Dictar sentencia →</Link>
-        </article>
+        <VerdictSummary />
       </section>
+
+      {/* Datos reales de Primera */}
+      {primera && (
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6" aria-labelledby="primera-real">
+          <div className="card p-6">
+            <h2 id="primera-real" className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Primera División {primera.season} · Datos reales</h2>
+            <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {primera.table.slice(0, 5).map((r) => (
+                <li key={r.rank} className="rounded-xl border border-[#2a2a30] px-4 py-3">
+                  <p className="flex items-center gap-2"><strong className="gold-text">{r.rank}</strong>
+                    <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[10px] font-bold text-[#f0d98c]">{monogram(r.team)}</span>
+                    <span className="font-medium">{r.team}</span></p>
+                  <p className="mt-1 text-sm text-stone-400">{r.points} pts · {r.played} partidos</p>
+                </li>
+              ))}
+            </ol>
+            <Link href="/resultados" className="mt-5 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">Clasificación completa, resultados y próximos partidos de Primera y Segunda →</Link>
+          </div>
+        </section>
+      )}
 
       {/* Ranking + actualidad */}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-5">
@@ -104,17 +117,21 @@ export default function Home() {
           <Link href="/guerra-de-aficiones" className="mt-5 inline-block font-semibold text-[#f0d98c]">Ver la guerra completa →</Link>
         </div>
         <div className="lg:col-span-3">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Actualidad de la República</h2>
-          <p className="text-xs uppercase tracking-widest text-stone-500">Titulares ficticios de demostración</p>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Artículos de la redacción</h2>
+          <p className="text-xs uppercase tracking-widest text-stone-500">Cultura e historia del fútbol español</p>
           <div className="mt-5 grid gap-5">
-            {news.map((n) => (
-              <article key={n.title} className="card p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">{n.tag} · {n.minutes} min de lectura</p>
-                <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold">{n.title}</h3>
-                <p className="mt-2 leading-relaxed text-stone-300">{n.excerpt}</p>
+            {articles.slice(0, 3).map((a) => (
+              <article key={a.slug} className="card p-6">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">{a.tag} · {readingMinutes(a)} min de lectura</p>
+                <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold">
+                  <Link href={`/articulos/${a.slug}`} className="hover:text-[#f0d98c]">{a.title}</Link>
+                </h3>
+                <p className="mt-2 leading-relaxed text-stone-300">{a.description}</p>
+                <Link href={`/articulos/${a.slug}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">Leer el artículo →</Link>
               </article>
             ))}
           </div>
+          <Link href="/articulos" className="mt-5 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">Ver todos los artículos →</Link>
         </div>
       </section>
     </>

@@ -16,6 +16,7 @@ export default function Privacidad() {
         <h2>2. Qué datos tratamos hoy</h2>
         <ul>
           <li><strong>Formulario de contacto (demo):</strong> nombre, email y mensaje que tú escribes. Actualmente no se almacenan en ninguna base de datos ni se envían a un buzón: solo se validan en el servidor para responderte.</li>
+          <li><strong>Votaciones:</strong> al votar guardamos el recuento agregado (sin identificarte) y una cookie técnica en tu navegador para evitar votos duplicados en la misma votación. No se asocia a ninguna cuenta.</li>
           <li><strong>Preferencias de cookies:</strong> tu elección se guarda en tu propio navegador (almacenamiento local), no en nuestros servidores.</li>
           <li><strong>Datos técnicos:</strong> el servidor puede registrar dirección IP y agente de navegador por seguridad y funcionamiento.</li>
           <li>Todavía <strong>no hay registro de cuentas</strong>: no pedimos contraseñas ni perfiles personales.</li>

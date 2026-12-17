@@ -1,0 +1,378 @@
+// Contenido editorial original de La República del Fútbol.
+// Artículos evergreen de cultura e historia del fútbol español: sin resultados,
+// clasificaciones ni cifras de actualidad. Solo hechos históricos ampliamente
+// conocidos, formulados con prudencia.
+
+export interface ArticleSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface Article {
+  slug: string;
+  title: string;
+  description: string;
+  tag: string;
+  sectionHref: string;
+  sectionLabel: string;
+  publishedAt: string; // ISO
+  intro: string;
+  sections: ArticleSection[];
+}
+
+export const ARTICLE_AUTHOR = "La Redacción de La República del Fútbol";
+export const ARTICLE_DATE_LABEL = "17 de diciembre de 2026";
+
+export const articles: Article[] = [
+  {
+    slug: "segunda-division-la-liga-mas-igualada",
+    title: "Segunda División: por qué es la liga más igualada del fútbol español",
+    description:
+      "Veintidós equipos, presupuestos parejos y un playoff que lo cambia todo: las razones estructurales que hacen de Segunda División la competición más imprevisible de España.",
+    tag: "Segunda División",
+    sectionHref: "/parlamento",
+    sectionLabel: "Parlamento",
+    publishedAt: "2026-12-17",
+    intro:
+      "Hay una frase que se repite cada temporada en las gradas de Segunda División: aquí puede ganar cualquiera a cualquiera. No es un tópico vacío ni un consuelo de aficionado. La categoría de plata del fútbol español está diseñada, casi por accidente, para producir igualdad: muchos equipos, recursos parecidos, un calendario larguísimo y un sistema de ascenso que mantiene vivas a media tabla hasta la última jornada. Entender por qué Segunda es tan igualada es entender una de las competiciones más fascinantes de Europa, aunque rara vez ocupe los titulares.",
+    sections: [
+      {
+        heading: "Veintidós equipos y cuarenta y dos jornadas de desgaste",
+        paragraphs: [
+          "Segunda División reúne a veintidós equipos que se enfrentan todos contra todos a ida y vuelta: cuarenta y dos jornadas, más que en Primera. Ese formato tan largo tiene un efecto nivelador. Las rachas, buenas y malas, se diluyen; las lesiones, las sanciones y los baches de forma acaban visitando a todo el mundo. Un equipo puede encadenar varias victorias y seguir a un suspiro del descenso, y otro puede pasarse semanas sin ganar y continuar mirando de reojo al playoff. La clasificación, durante buena parte del año, es una fotografía borrosa donde casi todos aparecen en el mismo encuadre.",
+          "Además, el calendario castiga especialmente a las plantillas cortas. Con partidos entre semana en varios tramos del curso y desplazamientos por toda la geografía peninsular e insular, la profundidad de banquillo marca diferencias, pero no tantas como para romper la igualdad: ningún club de la categoría puede permitirse dos onces de garantías, como sí ocurre en la élite europea.",
+        ],
+      },
+      {
+        heading: "Presupuestos parejos y un límite salarial que aprieta",
+        paragraphs: [
+          "En Primera División conviven clubes con presupuestos que multiplican por mucho los de sus rivales. En Segunda, la horquilla es bastante más estrecha. Los ingresos televisivos, mucho menores que en la máxima categoría, se reparten con criterios que reducen las distancias, y el control económico de LaLiga impone límites de coste de plantilla vinculados a los ingresos de cada club. El resultado es que casi nadie puede fichar por encima de sus posibilidades durante mucho tiempo, y los errores de planificación se pagan con temporadas enteras de sufrimiento.",
+          "Esa paridad económica se traslada al césped. La mayoría de las plantillas se construyen con jugadores cedidos, futbolistas libres con experiencia en la categoría y canteranos. La diferencia entre el mejor y el peor once inicial de la liga es, semana a semana, sorprendentemente pequeña. Por eso los partidos se deciden tantas veces por detalles: un balón parado, un error en la salida, un delantero que atraviesa su mejor mes del año.",
+        ],
+      },
+      {
+        heading: "El playoff: esperanza para media liga",
+        paragraphs: [
+          "El sistema de ascenso es el otro gran motor de la igualdad. Ascienden directamente los dos primeros clasificados, y las cuatro plazas siguientes disputan un playoff por el tercer billete a Primera. Ese diseño mantiene con opciones reales a un número enorme de equipos durante casi toda la temporada. En primavera, es habitual que entre el sexto y el decimoquinto clasificado haya apenas un puñado de puntos, de modo que cada jornada reordena la zona noble y la zona de nadie apenas existe.",
+          "El playoff también introduce una tensión particular: no basta con ser regular, hay que llegar en forma al momento decisivo. Equipos que han sido sólidos todo el año pueden quedarse fuera en dos malos partidos, y conjuntos que entraron en la eliminatoria por la puerta de atrás han acabado ascendiendo. Esa incertidumbre, que en el Parlamento de la República siempre genera debate, es parte esencial del encanto de la categoría.",
+        ],
+      },
+      {
+        heading: "Estadios llenos y una identidad propia",
+        paragraphs: [
+          "Durante años, Segunda fue considerada una categoría de paso, casi un castigo. Hoy es un producto con identidad propia: estadios históricos, aficiones que llenan gradas sin necesidad de estrellas mediáticas y ciudades enteras volcadas con su equipo. El descenso de clubes con mucha tradición ha elevado el nivel competitivo y también el ambiente: no es raro ver campos de Segunda con mejor atmósfera que algunos de Primera.",
+          "Esa mezcla de igualdad deportiva y pasión popular explica que cada vez más aficionados sigan la categoría aunque su equipo juegue en Primera. Segunda no promete glamour; promete algo más escaso en el fútbol moderno: incertidumbre real hasta el final. Y en una república donde manda la afición, eso vale oro.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "la-cultura-del-derbi-en-espana",
+    title: "La cultura del derbi: cuando una ciudad se parte en dos",
+    description:
+      "Sevilla, Madrid, Barcelona, Valencia, el País Vasco o Galicia: el derbi como ritual urbano, identidad y memoria colectiva del fútbol español.",
+    tag: "Cultura futbolística",
+    sectionHref: "/guerra-de-aficiones",
+    sectionLabel: "Guerra de Aficiones",
+    publishedAt: "2026-12-17",
+    intro:
+      "Durante noventa minutos, una ciudad deja de ser una. Las familias se dividen en la mesa, los bares se tiñen de un color y el lunes en la oficina tiene un vencedor moral. El derbi es el partido más antiguo del fútbol español y también el más cargado de significado: no se juega solo por tres puntos, se juega por el relato que cada afición hace de sí misma. Comprender la cultura del derbi es comprender cómo el fútbol se convirtió en España en una forma de identidad urbana.",
+    sections: [
+      {
+        heading: "Rivalidades que nacieron con los clubes",
+        paragraphs: [
+          "Muchos derbis españoles son tan viejos como los propios clubes. A principios del siglo XX, las ciudades crecían y el fútbol se organizaba por barrios, por oficios o por sensibilidades sociales. En Sevilla, la rivalidad entre Sevilla FC y Real Betis hunde sus raíces en aquellos primeros años y sigue siendo, probablemente, el derbi con mayor carga emocional del país: dos aficiones enormes, dos estadios a escasa distancia y una ciudad que respira fútbol los doce meses del año.",
+          "En Madrid, el duelo entre Real Madrid y Atlético de Madrid creció con la capital: el club de los títulos frente al club que hizo de la resistencia su seña de identidad. En Barcelona, el derbi entre el FC Barcelona y el RCD Espanyol ha vivido siempre a la sombra del clásico, pero conserva una rivalidad centenaria con su propio código. Y en el País Vasco, el Athletic Club y la Real Sociedad protagonizan un derbi peculiar, de rivalidad intensa pero con una convivencia entre aficiones que suele citarse como ejemplo.",
+        ],
+      },
+      {
+        heading: "El derbi como espejo de la ciudad",
+        paragraphs: [
+          "Cada derbi cuenta algo de su ciudad. El valenciano entre Valencia CF y Levante UD habla de un club histórico y de un vecino que creció a su sombra en el barrio de Orriols. El gallego entre Deportivo de La Coruña y Celta de Vigo trasciende lo urbano y se convierte en duelo entre dos ciudades, A Coruña y Vigo, con personalidades muy distintas. En Asturias, el Sporting de Gijón y el Real Oviedo representan también a dos ciudades rivales en lo social y lo económico.",
+          "Por eso el derbi duele de una manera distinta. Perder contra un equipo de otra región es una derrota deportiva; perder el derbi es convivir con la derrota en el trabajo, en el mercado y en el grupo de amigos. La burla del lunes forma parte del ritual, y también su reverso: la victoria en el derbi se saborea durante meses, aunque la temporada acabe siendo mediocre.",
+        ],
+      },
+      {
+        heading: "Rituales: la semana del derbi",
+        paragraphs: [
+          "La cultura del derbi tiene su liturgia. La semana previa se llena de declaraciones prudentes de los entrenadores y de memorias selectivas de los aficionados, que recuerdan goles de hace décadas como si fueran de ayer. Los medios locales dedican portadas enteras, las peñas organizan quedadas y el recibimiento al autobús del equipo se ha convertido en una tradición moderna que tiñe las calles de los colores de cada casa.",
+          "Dentro del estadio, el derbi se reconoce por el ruido. Hay partidos en los que el ambiente es un actor más, y el derbi es el primero de ellos. Las gradas de animación despliegan sus mejores tifos, se cantan himnos con una intensidad especial y cada entrada, cada córner y cada protesta se vive como si decidiera un título. En la Guerra de Aficiones de la República lo sabemos bien: hay hinchadas que se miden precisamente en estos días.",
+        ],
+      },
+      {
+        heading: "Rivalidad sí, pero con códigos",
+        paragraphs: [
+          "La historia del fútbol español también enseña que el derbi necesita códigos para seguir siendo una fiesta. Las rivalidades más sanas son las que entienden que el rival es imprescindible: sin el otro, el propio relato pierde sentido. Muchas aficiones lo han comprendido y defienden la convivencia en las gradas, el respeto a los símbolos ajenos y la burla ingeniosa frente al insulto.",
+          "El derbi seguirá partiendo ciudades en dos mientras exista fútbol. Es, en el fondo, una celebración de la diferencia: dos maneras de entender el mismo barrio, la misma ciudad y el mismo deporte. Y quizá por eso, cuando rueda el balón, hasta quien no sigue la liga se detiene a mirar.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "el-var-y-la-polemica-arbitral",
+    title: "El VAR y la polémica arbitral: justicia, tecnología y emoción",
+    description:
+      "Desde su llegada a España, el videoarbitraje ha cambiado el fútbol y también la discusión: qué ha mejorado, qué sigue generando debate y por qué la polémica no desaparece.",
+    tag: "Tribunal Supremo",
+    sectionHref: "/tribunal-supremo",
+    sectionLabel: "Tribunal Supremo",
+    publishedAt: "2026-12-17",
+    intro:
+      "Pocas innovaciones han transformado tanto el fútbol español en tan poco tiempo como el VAR. El videoarbitraje llegó a LaLiga a finales de la pasada década con una promesa sencilla: corregir los errores claros y evidentes que decidían partidos y alimentaban agravios históricos. Años después, la tecnología forma parte del paisaje, pero la polémica no ha desaparecido; ha cambiado de forma. Hoy se discute menos si hubo contacto y más quién decide, con qué criterio y en cuánto tiempo.",
+    sections: [
+      {
+        heading: "Qué vino a resolver el videoarbitraje",
+        paragraphs: [
+          "Antes del VAR, el fútbol convivía con injusticias que quedaban grabadas en la memoria colectiva: goles fantasma, penaltis inexistentes, fueras de juego mal señalados que decidían títulos y descensos. El árbitro decidía en décimas de segundo, desde un ángulo imperfecto, y la repetición televisiva se encargaba de señalar el error ante millones de personas. Esa asimetría —el espectador sabía más que el juez— era cada vez más difícil de sostener en un deporte profesionalizado y televisado al detalle.",
+          "El protocolo del VAR se diseñó con una idea prudente: intervenir solo en cuatro supuestos —gol, penalti, tarjeta roja directa y confusión de identidad— y solo cuando el error fuera claro y manifiesto. La filosofía original no era rearbitrar el partido, sino evitar el escándalo. Buena parte de los debates actuales nacen de la distancia entre esa filosofía y la práctica: cada temporada se discute si el listón de intervención es demasiado alto, demasiado bajo o, sencillamente, irregular.",
+        ],
+      },
+      {
+        heading: "Las manos, el fuera de juego y la zona gris",
+        paragraphs: [
+          "Si hay un terreno donde el VAR ha multiplicado la discusión es el de las manos dentro del área. La norma ha intentado objetivar un gesto que tiene mucho de interpretación: posición del brazo, distancia del remate, movimiento hacia el balón. La cámara lenta, además, engaña: una acción que a velocidad real parece involuntaria puede parecer deliberada fotograma a fotograma. El resultado es una zona gris donde dos jugadas parecidas reciben decisiones distintas y la afición percibe arbitrariedad.",
+          "Algo parecido ocurre con el fuera de juego milimétrico. La tecnología de líneas permite medir posiciones con una precisión que el ojo humano no tiene, pero el fútbol se pregunta si un gol debe anularse por unos centímetros que nadie celebró ni protestó en directo. La llegada de sistemas semiautomáticos en las grandes competiciones ha acelerado el proceso, aunque el debate de fondo —cuánta precisión quiere el fútbol— sigue abierto en cada tertulia y en cada sesión de nuestro Tribunal Supremo.",
+        ],
+      },
+      {
+        heading: "El coste emocional: celebrar con el freno puesto",
+        paragraphs: [
+          "El precio más comentado del VAR no es técnico, es emocional. El gol, el momento supremo del fútbol, se celebra ahora con una mirada de reojo al árbitro y a la pantalla. Los jugadores han aprendido a esperar, las gradas contienen el grito y la explosión de alegría a veces llega con retraso, cuando la revisión confirma lo que todos vieron. Para muchos aficionados, ese peaje es aceptable si a cambio hay justicia; para otros, se ha roto algo esencial del juego.",
+          "Los tiempos de revisión agravan la sensación. Cuando una jugada tarda varios minutos en resolverse, el partido se enfría, el estadio se impacienta y la decisión final, sea cual sea, llega envuelta en sospecha. Por eso una de las demandas más repetidas es la transparencia: que se escuchen las conversaciones entre árbitro y sala VOR, como ya ocurre en otros deportes, para que la afición entienda el razonamiento aunque no lo comparta.",
+        ],
+      },
+      {
+        heading: "La polémica no muere, se transforma",
+        paragraphs: [
+          "Quizá la lección de estos años es que la polémica arbitral no era un problema de información, sino de interpretación. El VAR ha reducido los errores groseros —eso apenas se discute—, pero el fútbol sigue lleno de jugadas fronterizas donde la norma admite lecturas. Mientras exista interpretación, existirá debate, y mientras exista debate, habrá tertulias, portadas y tribunales populares como el de esta República.",
+          "El reto para los próximos años es afinar el equilibrio: intervenir menos pero mejor, explicar más y tardar menos. La tecnología seguirá avanzando; la discusión, probablemente, también. Y no pasa nada: discutir de árbitros es, desde hace un siglo, una de las formas que tiene la afición española de seguir jugando el partido cuando ya ha terminado.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "la-economia-de-los-clubes-modestos",
+    title: "La economía de los clubes modestos: sobrevivir sin perder el alma",
+    description:
+      "Derechos de televisión, cantera, socios y control económico: así se sostienen los clubes pequeños del fútbol español en la era de los presupuestos gigantes.",
+    tag: "Bolsa del Fútbol",
+    sectionHref: "/bolsa-del-futbol",
+    sectionLabel: "Bolsa del Fútbol",
+    publishedAt: "2026-12-17",
+    intro:
+      "En la Bolsa del Fútbol de la República las cotizaciones son ficticias, pero la economía real de los clubes modestos es un asunto muy serio. Lejos de los presupuestos astronómicos de la élite europea, decenas de clubes españoles viven cada temporada un ejercicio de equilibrio: pagar nóminas, mantener instalaciones, competir con dignidad y no hipotecar el futuro. Su supervivencia explica buena parte de la salud del fútbol español, porque son ellos quienes sostienen la pirámide sobre la que se apoyan Primera y Segunda.",
+    sections: [
+      {
+        heading: "De dónde sale el dinero",
+        paragraphs: [
+          "Los ingresos de un club modesto proceden de tres fuentes principales. La primera, y normalmente la mayor en el fútbol profesional, son los derechos audiovisuales, cuyo reparto centralizado garantiza una base común a todos los equipos de Primera y Segunda. La segunda es la masa social: abonos, entradas y productos oficiales, una partida que en los clubes con arraigo local sigue siendo decisiva. La tercera es comercial: patrocinios, publicidad en el estadio y acuerdos con empresas del entorno, a menudo vinculadas a la identidad de la ciudad.",
+          "A esas vías se suma una cuarta, irregular pero vital: la venta de jugadores. Para muchos clubes, formar o descubrir futbolistas y traspasarlos es la diferencia entre cerrar el ejercicio con superávit o con pérdidas. Esa dependencia convierte la cantera y la secretaría técnica en departamentos estratégicos, no en adornos.",
+        ],
+      },
+      {
+        heading: "El control económico como red de seguridad",
+        paragraphs: [
+          "El fútbol español vivió durante años por encima de sus posibilidades, con deudas acumuladas y clubes al borde de la desaparición. La implantación de mecanismos de control económico por parte de LaLiga —límites al coste de las plantillas en función de los ingresos, exigencia de presupuestos equilibrados— cambió las reglas del juego. Hoy un club no puede gastar en fichas mucho más de lo que ingresa, lo que protege su viabilidad aunque a veces frustre a su afición en el mercado de fichajes.",
+          "Para los clubes modestos, ese marco tiene una doble cara. Por un lado, evita la competencia desleal del rival que se endeudaba sin freno. Por otro, consolida las distancias: quien más ingresa, más puede gastar, y ascender de categoría se convierte también en una escalera económica. El descenso, en cambio, es un precipicio que el sistema intenta amortiguar con ayudas decrecientes durante las primeras temporadas en la categoría inferior.",
+        ],
+      },
+      {
+        heading: "Socios, accionistas y modelos de propiedad",
+        paragraphs: [
+          "La mayoría de los clubes profesionales españoles son sociedades anónimas deportivas, una figura creada en los años noventa para ordenar las finanzas del sector. Sobreviven, sin embargo, unos pocos clubes propiedad de sus socios —entre ellos algunos de los más grandes y también históricos modestos—, un modelo que muchos aficionados defienden como garantía de identidad frente a la entrada de capital externo.",
+          "En los últimos años han llegado también inversores extranjeros y fondos que adquieren clubes pequeños con la ambición de hacerlos crecer. El debate está servido: capital nuevo puede significar instalaciones modernas y proyectos ambiciosos, pero también decisiones tomadas lejos de la grada. La afición, que es quien permanece cuando cambian los dueños, reclama voz en el futuro de unas instituciones que considera patrimonio de su ciudad.",
+        ],
+      },
+      {
+        heading: "El valor que no sale en las cuentas",
+        paragraphs: [
+          "Un club modesto es mucho más que una empresa de espectáculos. Es un empleador local, un cliente de negocios de la zona, un imán turístico los días de partido y, sobre todo, un elemento de cohesión social: el lugar donde se encuentran generaciones enteras de una misma familia. Ese valor intangible explica que ayuntamientos y comunidades sigan apoyando a sus equipos y que la desaparición de un club histórico se viva como una pérdida colectiva.",
+          "Sobrevivir sin perder el alma es, en definitiva, el gran partido de los clubes modestos. No se juega en noventa minutos ni se gana con un gol: se gana con cuentas ordenadas, cantera cuidada y una afición que siente el club como suyo. Cuando eso ocurre, el presupuesto deja de ser una condena y se convierte en lo que debería ser: una herramienta al servicio de una historia.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "las-aficiones-que-viajan",
+    title: "Las aficiones que viajan: el fútbol también se juega en la carretera",
+    description:
+      "Desplazamientos masivos, gradas visitantes llenas y una cultura del viaje que define a las mejores hinchadas del fútbol español.",
+    tag: "Guerra de Aficiones",
+    sectionHref: "/guerra-de-aficiones",
+    sectionLabel: "Guerra de Aficiones",
+    publishedAt: "2026-12-17",
+    intro:
+      "Hay aficiones que se miden por cómo animan en casa y aficiones que se miden por cómo aparecen lejos de ella. En el fútbol español, viajar con tu equipo es una tradición con décadas de historia: autobuses de peñas que salen de madrugada, trenes llenos de bufandas, gradas visitantes que se agotan en horas. El desplazamiento es mucho más que un viaje; es una declaración de principios y, en nuestra Guerra de Aficiones, uno de los méritos que más respeto genera entre rivales.",
+    sections: [
+      {
+        heading: "Una tradición con raíces profundas",
+        paragraphs: [
+          "El viaje de la afición creció al ritmo del propio fútbol profesional. Cuando las comunicaciones mejoraron y el parque automovilístico se popularizó, seguir al equipo fuera de casa dejó de ser una excentricidad para convertirse en costumbre de peñas y grupos de amigos. Las finales de Copa y los partidos decisivos de ascenso han protagonizado algunos de los desplazamientos más recordados, con ciudades enteras volcadas y estadios neutrales teñidos de un solo color.",
+          "En Segunda División, donde muchos clubes representan a ciudades medianas con una identidad muy marcada, el fenómeno es especialmente visible. Hay equipos cuyos seguidores llenan sistemáticamente el sector visitante de campos situados a cientos de kilómetros, una fidelidad que los propios rivales reconocen y que forma parte del prestigio de cada hinchada.",
+        ],
+      },
+      {
+        heading: "La logística invisible del desplazamiento",
+        paragraphs: [
+          "Detrás de cada grada visitante llena hay una organización que rara vez se ve. Las peñas negocian autobuses, los clubes gestionan entradas con el equipo local y la afición calcula horarios, precios y distancias. Viajar a ver a tu equipo en España puede implicar cruzar media península o volar a las islas, con el coste que eso supone para bolsillos modestos. Por eso los precios de las entradas visitantes y los horarios de los partidos —a veces fijados pensando más en la televisión que en quien viaja— son motivo permanente de reivindicación.",
+          "En los últimos años, los acuerdos entre clubes para limitar el precio de las localidades visitantes han sido celebrados por las aficiones como un paso en la dirección correcta. La lógica es sencilla: una grada visitante llena mejora el espectáculo para todos, también para el equipo local, cuyo estadio gana ambiente y color.",
+        ],
+      },
+      {
+        heading: "El ritual del viaje",
+        paragraphs: [
+          "Quien ha viajado con su equipo conoce el ritual. La quedada a primera hora, la parada en un área de servicio convertida por un rato en territorio propio, la llegada a la ciudad rival con tiempo para comer y pasear con la camiseta puesta. El viaje crea una comunidad temporal donde se mezclan generaciones: abuelos que cuentan desplazamientos de otra época y jóvenes que viven su primera salida con la peña.",
+          "Ese componente social explica que muchos aficionados recuerden con más cariño un desplazamiento que el propio partido. El resultado importa, claro, pero el viaje queda en la memoria como una pequeña aventura compartida. Cuando el equipo gana fuera, la vuelta es una fiesta; cuando pierde, el autobús de regreso es una terapia de grupo con cánticos incluidos.",
+        ],
+      },
+      {
+        heading: "Respeto entre hinchadas viajeras",
+        paragraphs: [
+          "La cultura del desplazamiento también ha generado códigos de respeto. Las aficiones que viajan saben lo que cuesta, y suelen reconocer el mérito de la hinchada rival que se presenta en su estadio en buen número. Ese reconocimiento mutuo, que se expresa en aplausos al sector visitante o en encuentros entre peñas, es una de las caras más amables del fútbol español.",
+          "En una época en la que ver el partido desde casa es más fácil que nunca, seguir viajando es casi un acto de resistencia romántica. La afición que se desplaza demuestra que el fútbol, para ella, no es un contenido que se consume, sino un lugar al que se va. Y mientras haya carreteras, trenes y gradas visitantes, esa parte del juego seguirá viva.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "la-cantera-del-futbol-espanol",
+    title: "La cantera: la fábrica de identidad del fútbol español",
+    description:
+      "De Lezama a La Masía, de la fábrica madridista a las academias de clubes modestos: por qué la cantera es el activo más valioso del fútbol español.",
+    tag: "Laboratorio",
+    sectionHref: "/laboratorio",
+    sectionLabel: "Laboratorio",
+    publishedAt: "2026-12-17",
+    intro:
+      "Pocos países han convertido la formación de futbolistas en una seña de identidad como España. La cantera no es solo una fuente de jugadores baratos: es una manera de entender el juego, un vínculo entre el club y su territorio y, en muchos casos, la única vía de supervivencia económica. En el Laboratorio de la República nos gustan los experimentos, pero la cantera es el experimento más serio y duradero del fútbol español: lleva décadas produciendo talento con una regularidad asombrosa.",
+    sections: [
+      {
+        heading: "Modelos que hicieron escuela",
+        paragraphs: [
+          "Algunas canteras españolas son conocidas en todo el mundo. Lezama, la factoría del Athletic Club, sostiene desde hace décadas una filosofía singular: competir en la élite con jugadores formados en su entorno. La Masía, la residencia formativa del FC Barcelona, se convirtió en símbolo de un estilo de juego basado en la posesión y la técnica, y su influencia se extendió mucho más allá del club. La cantera del Real Madrid, por su parte, ha producido generaciones de futbolistas que han poblado las plantillas de media Europa, además de nutrir a su primer equipo.",
+          "Pero la cantera española no es solo cosa de grandes. Clubes como la Real Sociedad, el Villarreal, el Espanyol, el Celta o el Sporting de Gijón han construido su identidad sobre la formación, y en Segunda División son muchos los equipos que cada temporada hacen debutar a jóvenes de su casa. Esa red de academias repartida por todo el país explica la profundidad del talento español: el jugador que no llega en un sitio encuentra su oportunidad en otro.",
+        ],
+      },
+      {
+        heading: "Formar personas, no solo futbolistas",
+        paragraphs: [
+          "Las academias modernas han profesionalizado mucho más que el entrenamiento. Hoy un canterano de un club profesional cuenta con apoyo escolar, seguimiento médico y nutricional, preparación psicológica y orientación para una carrera que, estadísticamente, muy pocos completarán en la élite. Esa dimensión educativa es esencial: la inmensa mayoría de los niños que entran en una cantera no serán futbolistas profesionales, y el sistema tiene la obligación de devolverlos a la sociedad mejor formados de lo que entraron.",
+          "También ha cambiado la captación. Los clubes observan el fútbol base de todo el país —y cada vez más, de fuera— y la competencia por los jóvenes talentos es feroz. Eso plantea debates legítimos sobre la edad a la que un niño debe alejarse de su casa, el papel de los representantes en edades tempranas y la protección del menor frente a un mercado que a veces se mueve demasiado rápido.",
+        ],
+      },
+      {
+        heading: "El salto al primer equipo",
+        paragraphs: [
+          "El momento crítico de toda cantera es el debut. Entre el fútbol juvenil y el profesional hay un abismo físico, táctico y mediático que muchos talentos no logran cruzar. Los filiales que compiten en categorías sénior, las cesiones a equipos de Segunda o de Primera Federación y la paciencia de los entrenadores son las herramientas habituales para tender ese puente.",
+          "La afición, por su parte, suele tener una relación especial con el canterano. Al jugador de la casa se le perdona más, se le espera más y se le celebra el doble, porque representa la continuidad del club: es el niño que estaba en la grada y ahora defiende el escudo. Cuando un equipo salta al campo con varios canteranos, la grada siente que el club, de algún modo, se está representando a sí mismo.",
+        ],
+      },
+      {
+        heading: "Un activo deportivo y económico",
+        paragraphs: [
+          "En tiempos de control económico, la cantera es también una estrategia financiera. Un jugador formado en casa llega al primer equipo sin coste de traspaso y, si triunfa y sale, deja una plusvalía limpia en las cuentas. Para los clubes modestos, esa ecuación puede sostener el presupuesto de varias temporadas; para los grandes, es una fuente constante de recursos y de identidad.",
+          "Por todo ello, la cantera seguirá siendo el corazón del fútbol español. Los fichajes millonarios ocupan los titulares, pero la salud profunda de nuestro fútbol se mide en los campos de entrenamiento donde cada tarde miles de niños aprenden a jugar. Ahí, lejos de los focos, se fabrica el futuro.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "el-playoff-de-ascenso-a-primera",
+    title: "El playoff de ascenso: cuatro equipos, un billete y dos semanas de infarto",
+    description:
+      "Historia, formato y drama del playoff de Segunda División: la eliminatoria que convierte junio en el mes más emocionante del fútbol español.",
+    tag: "Segunda División",
+    sectionHref: "/parlamento",
+    sectionLabel: "Parlamento",
+    publishedAt: "2026-12-17",
+    intro:
+      "Cuando la temporada regular termina, en Segunda División empieza otra competición: breve, cruel y adictiva. El playoff de ascenso enfrenta a los equipos clasificados entre el tercer y el sexto puesto por la última plaza en Primera. Dos eliminatorias a ida y vuelta concentran en unas dos semanas la ilusión y el miedo de todo un año. Para muchos aficionados, no hay nada en el fútbol español comparable a esas noches de junio.",
+    sections: [
+      {
+        heading: "Un formato con historia",
+        paragraphs: [
+          "La promoción de ascenso tiene una larga tradición en España, con formatos que han ido cambiando a lo largo de las décadas: eliminatorias entre equipos de Primera y Segunda, liguillas y, desde la temporada 2010-11, el playoff actual entre los clasificados del tercer al sexto puesto de la categoría de plata. La idea de fondo siempre ha sido la misma: dar una segunda oportunidad a quien no logró el ascenso directo y mantener la emoción hasta el final del curso.",
+          "El diseño vigente premia la clasificación regular con ventajas concretas. En caso de empate en la eliminatoria, tras la prórroga, avanza el equipo mejor clasificado, sin tanda de penaltis. Ese detalle, muy debatido, busca que los cuarenta y dos partidos de liga pesen también en junio: quedar tercero no es lo mismo que quedar sexto, aunque ambos disputen el mismo playoff.",
+        ],
+      },
+      {
+        heading: "La psicología de la eliminatoria",
+        paragraphs: [
+          "El playoff es un torneo de estados de ánimo. El equipo que llega en racha, aunque haya quedado sexto, suele ser temido por todos; el que se ha descolgado del ascenso directo en las últimas jornadas carga con una decepción que puede pesar más que cualquier planteamiento táctico. Entrenadores y jugadores repiten que es una competición distinta, donde la gestión emocional vale tanto como el fútbol.",
+          "También es un escenario de héroes inesperados. Goles en el descuento, porteros que se agigantan, futbolistas secundarios que aparecen en el momento decisivo: el playoff fabrica recuerdos que las aficiones guardan durante generaciones. Y fabrica, igualmente, cicatrices: quedarse a un gol de Primera después de diez meses de esfuerzo es una de las experiencias más duras que puede vivir una hinchada.",
+        ],
+      },
+      {
+        heading: "El premio y el precio",
+        paragraphs: [
+          "Ascender a Primera transforma a un club: ingresos televisivos mucho mayores, escaparate internacional, revalorización de la plantilla y una inyección de ilusión en la ciudad. Por eso el playoff se vive también en los despachos, donde se calculan presupuestos que dependen de un balón que entre o que se vaya fuera. Pocas veces el deporte y la economía se dan la mano de forma tan literal.",
+          "El reverso es el desgaste. Los equipos que disputan el playoff terminan la temporada más tarde, con menos vacaciones y menos tiempo para planificar la siguiente campaña, asciendan o no. Los que pierden deben recomponerse anímica y deportivamente en pocas semanas, a menudo viendo cómo sus mejores jugadores salen hacia la categoría que se les escapó. La historia de Segunda está llena de equipos que necesitaron años para recuperarse de un playoff perdido.",
+        ],
+      },
+      {
+        heading: "¿Es justo el playoff?",
+        paragraphs: [
+          "El debate sobre la justicia del formato es permanente y ocupa buena parte de las sesiones de nuestro Parlamento. Sus defensores argumentan que mantiene viva la liga hasta el final, premia el espectáculo y da opciones a más aficiones. Sus críticos sostienen que un equipo tercero, con muchos más puntos que el sexto, no debería jugarse el ascenso en dos partidos donde puede pasar cualquier cosa.",
+          "Sea cual sea la opinión, el playoff se ha convertido en una institución del fútbol español. Cada junio, estadios llenos, desplazamientos masivos y audiencias notables demuestran que el formato ha conectado con la afición. Quizá porque resume lo mejor y lo peor del fútbol: la certeza de que nada está escrito hasta el último minuto.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "estadios-historicos-del-futbol-espanol",
+    title: "Estadios históricos: catedrales de barrio del fútbol español",
+    description:
+      "San Mamés, el Ramón Sánchez-Pizjuán, Mestalla, el Benito Villamarín o El Molinón: un recorrido por los campos que guardan la memoria del fútbol español.",
+    tag: "Historia",
+    sectionHref: "/multiverso",
+    sectionLabel: "Multiverso",
+    publishedAt: "2026-12-17",
+    intro:
+      "Antes de que el fútbol se jugara en estadios multifuncionales de cristal y acero, se jugaba en campos encajados entre calles, con gradas que se asomaban a los balcones de los vecinos. España conserva algunos de los estadios con más solera de Europa, lugares donde la arquitectura y la memoria se confunden. Recorrerlos es recorrer la historia del fútbol español, y también imaginar —como hacemos en el Multiverso— cómo habría sido este deporte sin ellos.",
+    sections: [
+      {
+        heading: "Campos que nacieron con el siglo",
+        paragraphs: [
+          "El Molinón, en Gijón, presume de ser el estadio más antiguo del fútbol profesional español en uso continuado, con orígenes que se remontan a principios del siglo XX. Su ubicación, junto al río Piles y a un paso del centro, resume la época en la que los campos formaban parte del tejido urbano y no de la periferia. Algo parecido ocurre con otros recintos centenarios que han sobrevivido a guerras, reformas y cambios de categoría sin perder su sitio en la ciudad.",
+          "Mestalla, la casa del Valencia CF inaugurada en los años veinte, es otro ejemplo de estadio vertical y encajonado, famoso por la inclinación de sus gradas y por un ambiente que los rivales han temido durante generaciones. Su futuro traslado a un nuevo recinto lleva años debatiéndose, y el debate ilustra el dilema de muchos clubes históricos: modernizar sin amputar la memoria.",
+        ],
+      },
+      {
+        heading: "La catedral y los estadios de la pasión",
+        paragraphs: [
+          "San Mamés, en Bilbao, es conocido como la Catedral, un apodo que dice mucho de la relación entre el Athletic Club y su afición. El estadio actual, inaugurado en la pasada década sobre el solar del antiguo, logró algo difícil: ser nuevo sin parecer ajeno, manteniendo la presión de las gradas sobre el césped y el ritual de un club con una filosofía única. Es, probablemente, el mejor ejemplo español de cómo renovar un templo sin profanarlo.",
+          "En Sevilla, el Ramón Sánchez-Pizjuán y el Benito Villamarín representan dos maneras de vivir la misma pasión. El primero, casa del Sevilla FC, se ha ganado fama de fortaleza europea; el segundo, hogar del Real Betis, es uno de los campos con mayor capacidad del país y escenario de una de las aficiones más numerosas y ruidosas. Que una misma ciudad albergue dos estadios de ese calibre explica por sí solo la intensidad del derbi sevillano.",
+        ],
+      },
+      {
+        heading: "Estadios que cambiaron de casa",
+        paragraphs: [
+          "No todos los templos han sobrevivido. Algunos clubes abandonaron sus campos históricos para mudarse a recintos modernos, ganando comodidad y perdiendo, a veces, parte de su alma. El Atlético de Madrid dejó el Vicente Calderón, a orillas del Manzanares, para instalarse en el Metropolitano; el RCD Espanyol se despidió de Sarrià y de Montjuïc antes de encontrar su casa actual en Cornellà. Cada mudanza deja una generación de aficionados que sigue señalando el solar vacío al pasar.",
+          "También hay estadios que se reinventaron sobre sí mismos. El Santiago Bernabéu y el Camp Nou, los dos colosos del fútbol español, han sido objeto de grandes remodelaciones para adaptarse a la era del espectáculo global, con cubiertas, pantallas y espacios comerciales. Su escala es otra liga, pero comparten con los campos modestos la misma función esencial: ser el lugar donde una comunidad se reconoce.",
+        ],
+      },
+      {
+        heading: "El estadio como patrimonio",
+        paragraphs: [
+          "En los últimos años ha crecido la conciencia de que los estadios históricos son patrimonio cultural, no solo instalaciones deportivas. Museos, visitas guiadas y homenajes a los viejos campos forman parte de la oferta de muchos clubes, y las aficiones defienden con uñas y dientes los símbolos de su casa: una grada, una portería, un mosaico, el nombre de siempre.",
+          "Al final, un estadio es mucho más que hormigón. Es el sitio donde un abuelo llevó a su nieto por primera vez, donde se celebró un ascenso y donde se lloró un descenso. Mientras esos recuerdos sigan habitando las gradas, las catedrales de barrio del fútbol español seguirán en pie, aunque cambien las sillas y se renueve la fachada.",
+        ],
+      },
+    ],
+  },
+];
+
+export function getArticle(slug: string): Article | undefined {
+  return articles.find((a) => a.slug === slug);
+}
+
+export function readingMinutes(article: Article): number {
+  const words = [
+    article.intro,
+    ...article.sections.flatMap((s) => [s.heading, ...s.paragraphs]),
+  ]
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}

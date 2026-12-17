@@ -2,7 +2,13 @@
 
 Plataforma digital de aficionados al fútbol español (Primera y Segunda División): votaciones, polémicas, multiverso IA, bolsa ficticia, guerra de aficiones y juegos.
 
-**Estado actual:** primera versión visual y funcional, en local. Contenido de demostración claramente identificado (noticias, votos y cotizaciones ficticias). Todavía no hay cuentas, suscripciones ni pagos reales; la arquitectura está preparada para Supabase. **No está publicada en producción.**
+**Estado actual (17 de diciembre de 2026):** publicada en producción en https://la-rep-blica-del-futbol.vercel.app/ (Vercel Hobby, despliegue automático desde GitHub `main`).
+
+- **Contenido editorial real:** `/articulos`, 8 artículos originales evergreen (`lib/articles.ts`).
+- **Datos reales de liga:** `/resultados` con clasificación, últimos resultados y próximos partidos de Primera y Segunda División desde **TheSportsDB** (clave pública gratuita de la API, sin clave personal; `lib/football.ts`, caché de 1 hora, atribución en la página, aviso elegante si la fuente falla y nunca datos inventados). Monogramas propios, sin escudos oficiales.
+- **Votaciones reales:** Parlamento, Tribunal Supremo y voto destacado de portada guardan votos reales vía `/api/votos` (definiciones en `lib/polls.ts`, recuentos desde cero, validación, rate limit básico y cookie anti-doble-voto). **Persistencia:** si existen `UPSTASH_REDIS_REST_URL`/`TOKEN` o `KV_REST_API_URL`/`TOKEN`, los votos se guardan en Upstash Redis (compartidos y permanentes). Sin esas variables se cuentan en memoria del servidor: reales pero no permanentes, y la interfaz lo dice. **Único paso pendiente para persistencia compartida permanente:** en Vercel → Storage → crear una base de datos Redis gratuita (Upstash) y conectarla al proyecto; las variables se inyectan solas y no hace falta tocar código.
+- **Sigue siendo demo, marcado como ficticio:** Bolsa del Fútbol, ranking de Guerra de Aficiones, escenarios del Multiverso y perfil de Mi República.
+- Todavía no hay cuentas, suscripciones ni pagos reales.
 
 ## Ejecutar en local
 
@@ -26,9 +32,9 @@ Otros comandos: `npm run lint`, `npm run typecheck`.
 ## Estructura
 
 ```
-app/                  Rutas (App Router): inicio, 7 secciones, legal, 404, sitemap, robots, api/contacto
-components/           Header, Footer, Crest, VoteCard, Quiz, CookieConsent, AdSlot, ContactForm, SectionHero
-lib/                  site.ts (config y SEO), data.ts (datos demo ficticios)
+app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), artículos editoriales (/articulos y /articulos/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos
+components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, CookieConsent, AdSlot, ContactForm, SectionHero
+lib/                  site.ts (config y SEO), data.ts (datos demo ficticios), articles.ts (editorial real), polls.ts (votaciones), voteStore.ts (almacén de votos), football.ts (datos TheSportsDB)
 public/               favicon.svg, ads.txt (la imagen OG 1200×630 y los iconos PNG se generan por código: app/opengraph-image.tsx, app/icon.tsx, app/apple-icon.tsx)
 ```
 
@@ -45,6 +51,7 @@ Ver `.env.example`. Resumen:
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | ID de GA4 (`G-…`) | Vacío = analítica desactivada |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase futuro | Aún no se usan |
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor | Jamás en el frontend ni en Git |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` / `KV_REST_API_TOKEN`) | Persistencia compartida permanente de votos | Sin ellas, votos en memoria del servidor; en Vercel se inyectan al conectar un Redis gratuito de Upstash |
 
 ## Cookies, consentimiento y CMP
 

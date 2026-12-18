@@ -12,6 +12,7 @@
 import { getProfile } from "./activity";
 import { SALDO_INICIAL_PREDICCIONES, type Picks } from "./juegos";
 import { getSupabase } from "./supabase";
+import { trackEvent } from "./analytics";
 
 export type ApuestaLocal = {
   eleccion: string;
@@ -106,6 +107,7 @@ export async function awardPoints(claveAccion: string, puntosBase: number): Prom
     }
   }
   const puntos = puntosBase * multiplicador;
+  trackEvent("accion_puntos",{clave:claveAccion.split("-")[0],puntos:puntosBase});
   const estado = getEstadoJuego();
   const yaLocal = estado.acciones.includes(claveAccion);
   if (!yaLocal) {
@@ -119,32 +121,10 @@ export async function awardPoints(claveAccion: string, puntosBase: number): Prom
   const supabase = getSupabase();
   if (!supabase) return "local";
   const { data: sesion } = await supabase.auth.getSession();
-  const user = sesion.session?.user;
-  if (!user) return "local";
-
-  const { data: fila, error: errLeer } = await supabase
-    .from("puntos")
-    .select("puntos, detalle")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (errLeer) return esTablaInexistente(errLeer) ? "preparacion" : "error";
-
-  const detalle = (fila?.detalle as { acciones?: string[]; saldo?: number } | null) ?? {};
-  const accionesServidor = Array.isArray(detalle.acciones) ? detalle.acciones : [];
-  if (accionesServidor.includes(claveAccion)) return "sincronizado";
-
+  if (!sesion.session?.user) return "local";
   const alias = getProfile().alias || "Ciudadano de la República";
-  const { error: errGuardar } = await supabase.from("puntos").upsert(
-    {
-      user_id: user.id,
-      alias,
-      puntos: (fila?.puntos ?? 0) + puntos,
-      detalle: { ...detalle, acciones: [...accionesServidor, claveAccion] },
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" }
-  );
-  if (errGuardar) return esTablaInexistente(errGuardar) ? "preparacion" : "error";
+  const { error } = await supabase.rpc("award_points", { p_clave: claveAccion, p_alias: alias });
+  if (error) return esTablaInexistente(error) || error.code === "PGRST202" ? "preparacion" : "error";
   return "sincronizado";
 }
 
@@ -156,25 +136,8 @@ export async function syncSaldo(saldo: number): Promise<ResultadoSync> {
   const user = sesion.session?.user;
   if (!user) return "local";
 
-  const { data: fila, error: errLeer } = await supabase
-    .from("puntos")
-    .select("puntos, detalle")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (errLeer) return esTablaInexistente(errLeer) ? "preparacion" : "error";
-
-  const detalle = (fila?.detalle as Record<string, unknown> | null) ?? {};
   const alias = getProfile().alias || "Ciudadano de la República";
-  const { error } = await supabase.from("puntos").upsert(
-    {
-      user_id: user.id,
-      alias,
-      puntos: fila?.puntos ?? getEstadoJuego().puntos,
-      detalle: { ...detalle, saldo },
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" }
-  );
-  if (error) return esTablaInexistente(error) ? "preparacion" : "error";
+  const { error } = await supabase.rpc("sync_saldo", { p_saldo: saldo, p_alias: alias });
+  if (error) return esTablaInexistente(error) || error.code === "PGRST202" ? "preparacion" : "error";
   return "sincronizado";
 }

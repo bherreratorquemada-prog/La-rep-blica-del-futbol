@@ -11,7 +11,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/camara-alta", "/premium", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
   const main = paths.map((p) => ({
     url: `${site.url}${p}`,
-    lastModified: new Date(),
     changeFrequency: p === "" ? ("daily" as const) : ("weekly" as const),
     priority: p === "" ? 1 : 0.8,
   }));
@@ -23,13 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   const categoryEntries = usedCategories(articles).map((c) => ({
     url: `${site.url}/articulos/categoria/${c.slug}`,
-    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
   const camaraEntries = camaraAlta.map((pieza) => ({
     url: `${site.url}/camara-alta/${pieza.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));

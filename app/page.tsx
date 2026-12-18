@@ -12,6 +12,7 @@ import { pageMeta } from "@/lib/site";
 import ContactForm from "@/components/ContactForm";
 import ParteRepublica from "@/components/ParteRepublica";
 import DueloAficiones from "@/components/DueloAficiones";
+import RetencionDiaria from "@/components/RetencionDiaria";
 
 // El parte de hoy se regenera cada media hora con datos reales.
 export const revalidate = 1800;
@@ -57,24 +58,41 @@ export default async function Home() {
         </div>
       )}
 
-      {/* Hero */}
+      {/* Hero: en 5 segundos, qué hacer aquí */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#d4af3730,transparent_55%),radial-gradient(ellipse_at_bottom,#8b1e1e40,transparent_60%)]" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-20 text-center sm:px-6">
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 text-center sm:px-6 sm:pt-20">
           <p className="rise text-xs font-bold uppercase tracking-[0.35em] text-[#f0d98c]">Primera · Segunda · La afición decide</p>
           <h1 className="rise mx-auto mt-5 max-w-5xl font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[1.02] sm:text-7xl">
             El fútbol pertenece a <span className="gold-text">quienes lo sienten</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-300">
-            Votaciones, polémicas, índice con datos reales, guerra de aficiones y juegos. Una república digital donde la afición manda.
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-200">
+            Aquí no miras el fútbol: <strong className="text-white">lo decides tú</strong>. Vota, acierta la quiniela y hazte ciudadano en menos de un minuto.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <Link href="/laboratorio" className="btn-gold inline-flex min-h-13 items-center rounded-full px-8 py-3.5 text-lg">Jugar ahora</Link>
-            <Link href="/parlamento" className="inline-flex min-h-13 items-center rounded-full border border-[#d4af37] px-8 py-3.5 text-lg font-semibold text-[#f0d98c] transition hover:bg-[#d4af37]/10">Votar en el Parlamento</Link>
+          <div className="mx-auto mt-9 grid max-w-5xl gap-4 text-left sm:grid-cols-3">
+            {[
+              { n:"1", href:"/parlamento", t:"Vota ahora", d:"Las grandes decisiones y polémicas del fútbol español, voto a voto.", c:"Votar →", gold:true },
+              { n:"2", href:"/quiniela", t:"Haz la quiniela", d:"1, X o 2 en partidos reales de Primera y Segunda. Suma puntos.", c:"Jugar la quiniela →", gold:false },
+              { n:"3", href:"/cuenta", t:"Hazte ciudadano", d:"Cuenta gratis: tu equipo, tus puntos, tu tarjeta y tu ranking.", c:"Crear mi cuenta →", gold:false },
+            ].map(a=>(
+              <Link key={a.href} href={a.href} className={`card group p-6 ${a.gold?"border-2 border-[#d4af37] bg-[#d4af37]/10":"border-[#d4af37]/30"}`}>
+                <span className="gold-text font-[family-name:var(--font-display)] text-4xl font-bold" aria-hidden="true">{a.n}</span>
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase group-hover:text-[#f0d98c]">{a.t}</h2>
+                <p className="mt-2 leading-relaxed text-stone-300">{a.d}</p>
+                <span className="mt-4 inline-flex min-h-11 items-center font-bold text-[#f0d98c]">{a.c}</span>
+              </Link>
+            ))}
           </div>
-          <p className="mt-5 text-xs uppercase tracking-widest text-stone-500">Votaciones reales de lectores · Artículos editoriales · Datos reales de Primera y Segunda</p>
+          <nav aria-label="Acceso rápido" className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-semibold">
+            {[["/resultados","Resultados"],["/calendario","Calendario"],["/guerra-de-aficiones","Guerra de Aficiones"],["/ranking","Ranking"],["/articulos","Artículos"],["/premium","Ciudadano de Oro"]].map(([h,t])=>(
+              <Link key={h} href={h} className="inline-flex min-h-11 items-center rounded-full border border-[#2a2a30] bg-black/30 px-4 py-2 text-stone-200 transition hover:border-[#d4af37] hover:text-[#f0d98c]">{t}</Link>
+            ))}
+          </nav>
+          <p className="mt-5 text-xs uppercase tracking-widest text-stone-500">Gratis · Votaciones reales · Datos reales de Primera y Segunda · Sin dinero real</p>
         </div>
       </section>
+
+      <RetencionDiaria />
 
       {/* El parte de hoy (datos reales) */}
       <ParteRepublica />

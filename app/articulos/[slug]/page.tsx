@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdSlot from "@/components/AdSlot";
 import ArticleTracker from "@/components/ArticleTracker";
+import Comments from "@/components/Comments";
 import { articles, categoryOf, getArticle, readingMinutes, relatedArticles, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
 import { site } from "@/lib/site";
 
@@ -97,6 +98,7 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
           Etiquetas: {article.tags.join(" · ")}
         </p>
       </article>
+      <Comments slug={article.slug} />
       <AdSlot />
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-labelledby="mas-articulos">
         <h2 id="mas-articulos" className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase">Más artículos</h2>

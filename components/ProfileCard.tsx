@@ -7,11 +7,14 @@ import {
 } from "@/lib/activity";
 import { teams, teamById } from "@/lib/teams";
 import TeamBadge from "@/components/TeamBadge";
+import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
 
 export default function ProfileCard() {
+  const { user } = useSession();
   const [profile, setProfile] = useState<Profile>({ alias: "", equipo: "" });
   const [activity, setActivity] = useState<Activity | null>(null);
   const [saved, setSaved] = useState(false);
+  const [syncError, setSyncError] = useState(false);
 
   useEffect(() => {
     const load = () => { setProfile(getProfile()); setActivity(getActivity()); };
@@ -20,14 +23,52 @@ export default function ProfileCard() {
     return () => window.removeEventListener("lrf:actividad", load);
   }, []);
 
+  // Con sesión, el perfil sincronizado manda: se lee de Supabase y se
+  // refleja también en local para insignias y uso sin conexión.
+  useEffect(() => {
+    if (!user) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    let alive = true;
+    supabase
+      .from("profiles")
+      .select("alias, equipo_favorito")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        const synced: Profile = { alias: data.alias ?? "", equipo: data.equipo_favorito ?? "" };
+        if (synced.alias || synced.equipo) {
+          setProfile(synced);
+          saveProfile(synced);
+        }
+      });
+    return () => { alive = false; };
+  }, [user]);
+
   const input = "mt-1 w-full rounded-xl border border-[#2a2a30] bg-[#0b0b0d] px-4 py-3 text-white placeholder:text-stone-500";
   const myBadges = activity ? badges(profile, activity) : [];
   const earned = myBadges.filter((b) => b.earned).length;
   const team = profile.equipo ? teamById(profile.equipo) : undefined;
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
-    saveProfile({ alias: profile.alias.trim().slice(0, 40), equipo: profile.equipo });
+    const clean = { alias: profile.alias.trim().slice(0, 40), equipo: profile.equipo };
+    saveProfile(clean);
+    setSyncError(false);
+    if (user) {
+      const supabase = getSupabase();
+      const { error } = supabase
+        ? await supabase.from("profiles").upsert({
+            id: user.id,
+            alias: clean.alias || null,
+            equipo_favorito: clean.equipo || null,
+            updated_at: new Date().toISOString(),
+          })
+        : { error: new Error("sin cliente") };
+      if (error) setSyncError(true);
+      else window.dispatchEvent(new Event("lrf:perfil-sincronizado"));
+    }
     setSaved(true);
   }
 
@@ -50,10 +91,23 @@ export default function ProfileCard() {
           <div className="rounded-xl border border-[#2a2a30] p-4"><dt className="text-xs uppercase tracking-wider text-stone-400">Récord trivia</dt><dd className="mt-1 text-2xl font-bold text-[#f0d98c]">{activity && activity.quiz.totalPreguntas ? `${activity.quiz.mejor}/${activity.quiz.totalPreguntas}` : "—"}</dd></div>
           <div className="rounded-xl border border-[#2a2a30] p-4"><dt className="text-xs uppercase tracking-wider text-stone-400">Artículos leídos</dt><dd className="mt-1 text-2xl font-bold text-[#f0d98c]">{activity?.articulos.length ?? 0}</dd></div>
         </dl>
-        <p className="mt-5 text-sm leading-relaxed text-stone-400">
-          Tu perfil se guarda solo en este dispositivo, sin cuentas ni contraseñas. Tus votos, tu récord
-          del Laboratorio y los artículos que lees alimentan tus insignias automáticamente.
-        </p>
+        {user ? (
+          <p className="mt-5 text-sm leading-relaxed text-stone-400">
+            Tienes sesión iniciada: tu alias y tu equipo favorito se <strong className="text-stone-200">sincronizan
+            entre tus dispositivos</strong>. Tus votos, tu récord del Laboratorio, los artículos leídos y tus
+            insignias siguen guardándose solo en este dispositivo.
+          </p>
+        ) : (
+          <p className="mt-5 text-sm leading-relaxed text-stone-400">
+            Tu perfil se guarda solo en este dispositivo.{" "}
+            {supabaseConfigured ? (
+              <>Si creas una <Link href="/cuenta" className="font-semibold text-[#f0d98c]">cuenta gratuita</Link>,
+              tu alias y tu equipo se sincronizarán entre dispositivos y podrás comentar en los artículos.</>
+            ) : (
+              <>Tus votos, tu récord del Laboratorio y los artículos que lees alimentan tus insignias automáticamente.</>
+            )}
+          </p>
+        )}
         <form onSubmit={save} className="mt-6 grid gap-4">
           <label className="text-sm font-medium">Alias
             <input className={input} maxLength={40} placeholder="Tu alias de ciudadano" value={profile.alias}
@@ -72,7 +126,14 @@ export default function ProfileCard() {
             </select></label>
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className="btn-gold min-h-12 rounded-full px-6">Guardar perfil</button>
-            {saved && <p className="text-green-400" role="status">Perfil guardado en tu dispositivo.</p>}
+            {saved && !syncError && (
+              <p className="text-green-400" role="status">
+                {user ? "Perfil guardado y sincronizado." : "Perfil guardado en tu dispositivo."}
+              </p>
+            )}
+            {saved && syncError && (
+              <p className="text-red-300" role="alert">Guardado en este dispositivo, pero no se pudo sincronizar. Inténtalo de nuevo.</p>
+            )}
           </div>
         </form>
       </article>

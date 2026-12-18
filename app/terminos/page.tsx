@@ -17,7 +17,7 @@ export default function Terminos() {
           <li>Podemos suspender el acceso de quien incumpla estas normas.</li>
         </ul>
         <h2>3. Cuentas de usuario</h2>
-        <p>No hay registro ni inicio de sesión: tu perfil de Mi República (alias, equipo e insignias) se guarda solo en tu navegador, sin contraseñas. Si en el futuro se activan cuentas, estas condiciones se actualizarán antes de su lanzamiento.</p>
+        <p>El registro es opcional y gratuito: con correo y contraseña (con confirmación por correo) tu alias y tu equipo favorito se sincronizan entre dispositivos y puedes comentar en los artículos. Sin cuenta, tu perfil de Mi República se guarda solo en tu navegador. Eres responsable de custodiar tu contraseña y de la actividad de tu cuenta; puedes borrar tus comentarios y pedir la supresión de tu cuenta cuando quieras. Los comentarios deben ser respetuosos: nada de insultos, acoso, spam ni contenido ilícito; podemos retirar comentarios o cuentas que incumplan estas normas. Debes tener al menos 14 años para registrarte.</p>
         <h2>4. Juegos e Índice República</h2>
         <p>La Bolsa del Fútbol muestra un índice de juego calculado con datos reales de la clasificación, y el resto de juegos usa puntos sin valor económico. No son apuestas ni productos financieros, no hay dinero real en juego y nada puede canjearse por dinero.</p>
         <h2>5. Suscripciones</h2>

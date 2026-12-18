@@ -4,6 +4,17 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Crest from "./Crest";
 import { nav } from "@/lib/site";
+import { supabaseConfigured, useSession } from "@/lib/supabase";
+
+function AccountLink({ onClick, className }: { onClick?: () => void; className: string }) {
+  const { user, alias } = useSession();
+  if (!supabaseConfigured) return null;
+  return (
+    <Link href="/cuenta" onClick={onClick} className={className} aria-label={user ? "Tu cuenta" : "Acceder a tu cuenta"}>
+      {user ? (alias || "Mi cuenta") : "Acceder"}
+    </Link>
+  );
+}
 
 export default function Header() {
   const pathname = usePathname();
@@ -27,6 +38,7 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
+          <AccountLink className={`rounded-full border border-[#d4af37]/50 px-4 py-2 text-sm font-semibold text-[#f0d98c] transition hover:bg-[#d4af37]/15 ${pathname === "/cuenta" ? "bg-[#d4af37]/15" : ""}`} />
         </nav>
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Abrir o cerrar menú"
           className="min-h-11 min-w-11 rounded-lg border border-[#2a2a30] px-3 text-xl lg:hidden">☰</button>
@@ -42,6 +54,10 @@ export default function Header() {
                 </Link>
               </li>
             ))}
+            <li>
+              <AccountLink onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 font-semibold text-[#f0d98c]" />
+            </li>
           </ul>
         </nav>
       )}

@@ -40,15 +40,11 @@ La estructura está completa; faltan solo cuentas y claves de la propietaria:
 6. **Prueba real:** suscribirse con una cuenta propia, comprobar que llega el webhook, que `public.suscripciones` queda `activa`, que la web muestra insignia dorada/Cámara Alta/sin anuncios, y cancelar para verificar que al fin de periodo vuelve a gratuito. Avisar a la lista de espera.
 7. Tener en cuenta la comisión de Stripe por pago y la fiscalidad de los ingresos (consultar con gestoría). Sorteo mensual y encuesta de mejoras se anuncian como beneficios al activar: publicar bases del sorteo antes de celebrarlo.
 
-## Rotación editorial prevista (desde enero de 2027)
+## Rotación editorial (máximo 8 artículos)
 
-Decisión de Blanca (18 de diciembre de 2026): cuando la web esté activa con dominio propio, en enero de 2027, Muse se encargará de renovar los artículos con este ritmo:
+Decisión de Blanca (18 de diciembre de 2026): nunca más de **8 artículos visibles** a la vez. Cada 24 horas se sustituyen todos por piezas nuevas, excepto el más leído (contador real de `/api/articulos/vistas`), que se mantiene **4 horas más** y después también se sustituye. Popularidad solo con lecturas reales; cada pieza nueva parte de cero.
 
-- **Cada 24 horas** se sustituyen todos los artículos por piezas nuevas.
-- **Excepción:** el artículo más leído (según el contador agregado de `/api/articulos/vistas`) se mantiene **4 horas más** y después también se sustituye.
-- La popularidad se mide con lecturas reales; nunca se inventan cifras. Al renovar un artículo, su contador parte de cero para el nuevo ciclo.
-- La activación queda para enero, junto con el dominio propio: hasta entonces los artículos actuales permanecen y el contador ya acumula lecturas reales para estrenar la rotación con datos.
-- Cada renovación se publica como el resto de cambios (commit a `main` → despliegue automático en Vercel) y se verifica en producción.
+**Mecanismo viable sin push diario (a implementar antes de activarla):** los artículos dejan de vivir solo en `lib/articles.ts` y pasan a una tabla `public.articulos` en Supabase (`slug, titulo, descripcion, categoria, tags, intro, secciones jsonb, publicado_en, expira_en, estado`), con lectura pública solo de `estado='publicado' and expira_en>now()` y escritura solo con service role. La web lee esa tabla en servidor con revalidación corta (ISR 5 min) en `/articulos`, `/articulos/[slug]`, portada y sitemap, con fallback a los 8 de `lib/articles.ts` si Supabase falla. Un cron diario de Muse (hora fija peninsular) genera 7 piezas nuevas originales, consulta el más leído en Redis, inserta las 7 con `expira_en=+24h`, prorroga el más leído a `+28h` desde su publicación (4 h extra sobre el ciclo) y archiva el resto; un segundo cron 4 h después sustituye también ese último por la octava pieza ya preparada en estado `programado`. Así no hay commit ni despliegue diario: solo cambia la base de datos. Los slugs retirados responden redirección temporal a `/articulos` (como ya hacen los 6 retirados en `next.config.ts`) para no romper enlaces ni SEO. Requisitos para activarlo: ejecutar el SQL de la tabla en Supabase, añadir `SUPABASE_SERVICE_ROLE_KEY` solo en el entorno del cron (nunca en cliente ni en el repo) y una primera prueba con 8 piezas verificada en producción. Hasta entonces, visibles = los 8 de `VISIBLE_SLUGS` en `lib/articles.ts` y el resto queda guardado para rotación.
 
 ## Ejecutar en local
 

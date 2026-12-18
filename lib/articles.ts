@@ -52,7 +52,7 @@ export interface Article {
 export const ARTICLE_AUTHOR = "La Redacción de La República del Fútbol";
 export const ARTICLE_DATE_LABEL = "17 de diciembre de 2026";
 
-export const articles: Article[] = [
+const allArticles: Article[] = [
   {
     slug: "segunda-division-la-liga-mas-igualada",
     title: "Segunda División: por qué es la liga más igualada del fútbol español",
@@ -495,6 +495,23 @@ export const articles: Article[] = [
   },
 
 ];
+
+// Máximo 8 artículos visibles (decisión editorial): mezcla de evergreen
+// y SEO. El resto queda guardado para rotación, fuera de listados,
+// sitemap y rutas; sus URLs redirigen a /articulos (next.config.ts).
+const VISIBLE_SLUGS = [
+  "que-es-la-quiniela-de-futbol-y-como-se-juega",
+  "como-funciona-el-ascenso-y-descenso-en-espana",
+  "segunda-division-la-liga-mas-igualada",
+  "la-cultura-del-derbi-en-espana",
+  "el-var-y-la-polemica-arbitral",
+  "como-leer-la-clasificacion-de-la-liga",
+  "que-es-el-fuera-de-juego-explicado-facil",
+  "el-playoff-de-ascenso-a-primera",
+];
+export const articles: Article[] = VISIBLE_SLUGS.map(
+  (slug) => allArticles.find((a) => a.slug === slug)!,
+).filter(Boolean);
 
 export function getArticle(slug: string): Article | undefined {
   return articles.find((a) => a.slug === slug);

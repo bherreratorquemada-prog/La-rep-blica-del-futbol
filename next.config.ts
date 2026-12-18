@@ -30,6 +30,16 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/articulos/la-economia-de-los-clubes-modestos", destination: "/articulos", permanent: false },
+      { source: "/articulos/las-aficiones-que-viajan", destination: "/articulos", permanent: false },
+      { source: "/articulos/la-cantera-del-futbol-espanol", destination: "/articulos", permanent: false },
+      { source: "/articulos/estadios-historicos-del-futbol-espanol", destination: "/articulos", permanent: false },
+      { source: "/articulos/los-apodos-de-los-equipos-de-futbol-espanol", destination: "/articulos", permanent: false },
+      { source: "/articulos/como-elegir-equipo-de-futbol-y-hacerse-aficionado", destination: "/articulos", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

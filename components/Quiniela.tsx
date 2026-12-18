@@ -18,6 +18,7 @@ import { getProfile } from "@/lib/activity";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
 import { usePremium } from "@/lib/premium";
 import PremiumGate from "./PremiumGate";
+import Compartir from "./Compartir";
 
 const fechaFmt = new Intl.DateTimeFormat("es-ES", {
   weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
@@ -330,6 +331,15 @@ export default function Quiniela({
             : "Guardar mi quiniela"}
         </button>
         {mensaje && <p className="mt-3 text-[#f0d98c]" role="status">{mensaje}</p>}
+        <Compartir
+          className="mt-5 border-t border-[#2a2a30] pt-4"
+          etiqueta="Reta a alguien"
+          texto={
+            guardada && miResumen.resueltos > 0
+              ? `Llevo ${miResumen.aciertos} aciertos en la quiniela de La República del Fútbol. ¿Me superas? Haz la tuya:`
+              : "A que no aciertas la quiniela de esta jornada en La República del Fútbol. Haz la tuya:"
+          }
+        />
         {!user && supabaseConfigured && (
           <p className="mt-3 text-stone-400">
             ¿Quieres aparecer en la clasificación?{" "}

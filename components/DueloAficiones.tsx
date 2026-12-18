@@ -11,6 +11,7 @@ import TeamBadge from "@/components/TeamBadge";
 import { recordVote } from "@/lib/activity";
 import { awardPoints } from "@/lib/puntos";
 import { PUNTOS } from "@/lib/juegos";
+import Compartir from "@/components/Compartir";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -152,6 +153,10 @@ export default function DueloAficiones({ mini = false }: { mini?: boolean }) {
           <Link href="/guerra-de-aficiones" className="btn-gold mt-4 inline-flex min-h-12 items-center rounded-full px-6">
             Votar por mi afición →
           </Link>
+          <Compartir
+            className="mt-5"
+            texto="¿Qué afición manda en el fútbol español? Vota en la Guerra de Aficiones de La República del Fútbol:"
+          />
         </div>
       ) : (
         <>
@@ -204,6 +209,10 @@ export default function DueloAficiones({ mini = false }: { mini?: boolean }) {
               Ver la Guerra de Aficiones completa →
             </Link>
           </p>
+          <Compartir
+            className="mt-4"
+            texto={`Duelo de aficiones en directo: ${duelo[0].name} contra ${duelo[1].name}. Defiende a los tuyos en La República del Fútbol:`}
+          />
         </>
       )}
       {mensaje && <p className="mt-3 text-sm text-green-400" role="status">{mensaje}</p>}

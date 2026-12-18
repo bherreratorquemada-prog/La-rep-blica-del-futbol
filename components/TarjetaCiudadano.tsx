@@ -15,6 +15,7 @@ import { monogram } from "@/lib/football";
 import { site } from "@/lib/site";
 import { usePremium } from "@/lib/premium";
 import PremiumGate from "./PremiumGate";
+import Compartir from "./Compartir";
 
 type DatosTarjeta = {
   alias: string;
@@ -338,6 +339,11 @@ export default function TarjetaCiudadano() {
           Compartir
         </button>
       </div>
+      <Compartir
+        className="mt-4"
+        etiqueta="Compartir enlace"
+        texto={`Soy ${datos?.oro ? "Ciudadano de Oro" : "ciudadano"} de La República del Fútbol${datos?.equipoNombre ? ` y defiendo al ${datos.equipoNombre}` : ""}. Hazte tu tarjeta:`}
+      />
       {premium ? (
         <div className="mt-5 flex flex-wrap items-center gap-3" role="group" aria-label="Estilo de tarjeta">
           <span className="text-sm font-semibold text-[#f0d98c]">◆ Tu tarjeta exclusiva:</span>

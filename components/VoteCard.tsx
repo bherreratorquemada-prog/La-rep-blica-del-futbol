@@ -7,6 +7,7 @@ import { PUNTOS } from "@/lib/juegos";
 import { usePremium } from "@/lib/premium";
 import { getSupabase } from "@/lib/supabase";
 import PremiumGate from "./PremiumGate";
+import Compartir from "./Compartir";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -111,6 +112,10 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
           />
         </div>
       )}
+      <Compartir
+        className="mt-5 border-t border-[#2a2a30] pt-4"
+        texto={`${poll.question} Vota en La República del Fútbol:`}
+      />
     </div>
   );
 }

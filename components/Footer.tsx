@@ -36,7 +36,7 @@ export default function Footer() {
         </nav>
       </div>
       <div className="border-t border-[#2a2a30] px-4 py-5 text-center text-xs text-stone-500">
-        © {new Date().getFullYear()} La República del Fútbol. Artículos editoriales originales, votaciones reales de lectores y datos de liga de TheSportsDB; Bolsa y ranking de aficiones de demostración.
+        © {new Date().getFullYear()} La República del Fútbol. Artículos editoriales originales, votaciones reales de lectores y datos de liga de TheSportsDB.
       </div>
     </footer>
   );

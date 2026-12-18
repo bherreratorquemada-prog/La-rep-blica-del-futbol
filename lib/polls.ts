@@ -1,5 +1,8 @@
-// Definiciones de votaciones reales (Parlamento y Tribunal Supremo).
+// Definiciones de votaciones reales (Parlamento, Tribunal Supremo,
+// Multiverso y Guerra de Aficiones).
 // Los recuentos NO viven aquí: se guardan vía /api/votos y empiezan en cero.
+import { teams } from "./teams";
+
 export type PollOption = { id: string; label: string };
 export type Poll = { id: string; question: string; options: PollOption[] };
 
@@ -71,7 +74,69 @@ export const tribunalCaseTitles: Record<string, string> = {
   "tribunal-celebracion": "La celebración provocadora",
 };
 
-export const allPolls: Poll[] = [featuredPoll, ...polls.slice(1), tribunalCase, ...tribunalCases];
+// Multiverso: cada escenario se decide con votos reales de los lectores.
+export const multiversePolls: (Poll & { title: string; body: string; tag: string })[] = [
+  {
+    id: "multiverso-gol-anulado",
+    title: "¿Y si el gol anulado hubiera valido?",
+    body: "Un fuera de juego milimétrico, un gol que sube al marcador en la realidad paralela y una temporada que se reescribe entera: cambian los puntos, cae un entrenador y otro equipo levanta el título. En este universo tú decides el desenlace.",
+    tag: "Escenario · El gol que no fue",
+    question: "¿Quién se lleva la liga en este universo?",
+    options: [
+      { id: "lider", label: "El líder, pese a todo" },
+      { id: "perseguidor", label: "El perseguidor, en la última jornada" },
+      { id: "sorpresa", label: "La sorpresa que nadie vio venir" },
+    ],
+  },
+  {
+    id: "multiverso-fichaje",
+    title: "El fichaje que nunca fue",
+    body: "La estrella firma por el eterno rival. Cambian los derbis, se parte la grada y el mercado entero se mueve detrás de esa decisión. ¿Cómo acaba la temporada en la liga que nunca existió?",
+    tag: "Escenario · Mercado paralelo",
+    question: "¿El fichaje cambia el campeón?",
+    options: [
+      { id: "si", label: "Sí, lo cambia todo" },
+      { id: "no", label: "No, el campeón repite" },
+      { id: "fracaso", label: "Fracasa y vuelve en enero" },
+    ],
+  },
+  {
+    id: "multiverso-segunda",
+    title: "Segunda sin playoff",
+    body: "Cuatro ascensos directos y nada de promoción: cada punto de abril vale como una final y el sexto clasificado se queda sin red. La Segunda División más cruel y más emocionante a la vez.",
+    tag: "Escenario · Ascenso directo",
+    question: "¿Sería mejor Segunda sin playoff?",
+    options: [
+      { id: "si", label: "Sí, que suban los cuatro mejores" },
+      { id: "no", label: "No, el playoff es sagrado" },
+    ],
+  },
+  {
+    id: "multiverso-var",
+    title: "La liga sin VAR",
+    body: "Desaparece la sala de revisión: vuelve el error humano, la protesta en el área y el gol fantasma. Una temporada entera jugada a la antigua, con el árbitro y su linier como única ley.",
+    tag: "Escenario · Fútbol de antes",
+    question: "¿Quién gana más sin VAR?",
+    options: [
+      { id: "grandes", label: "Los grandes, como siempre" },
+      { id: "modestos", label: "Los modestos, por fin" },
+      { id: "nadie", label: "Nadie: gana el caos" },
+    ],
+  },
+];
+
+// Guerra de Aficiones: un voto por lector para la afición que defiende.
+// El ranking se ordena por votos reales, desde cero.
+export const fanPoll: Poll = {
+  id: "aficiones",
+  question: "¿Qué afición defiendes?",
+  options: teams.map((t) => ({ id: t.id, label: t.name })),
+};
+
+export const allPolls: Poll[] = [
+  featuredPoll, ...polls.slice(1), tribunalCase, ...tribunalCases,
+  ...multiversePolls, fanPoll,
+];
 
 export function findPoll(id: unknown): Poll | undefined {
   return typeof id === "string" ? allPolls.find((p) => p.id === id) : undefined;

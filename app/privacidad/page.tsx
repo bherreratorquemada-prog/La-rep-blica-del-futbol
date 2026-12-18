@@ -15,11 +15,12 @@ export default function Privacidad() {
         <p>Responsable: <P>nombre y apellidos o razón social</P>. NIF/CIF: <P>NIF</P>. Domicilio: <P>domicilio postal</P>. Email de contacto: <P>email de contacto</P>.</p>
         <h2>2. Qué datos tratamos hoy</h2>
         <ul>
-          <li><strong>Formulario de contacto (demo):</strong> nombre, email y mensaje que tú escribes. Actualmente no se almacenan en ninguna base de datos ni se envían a un buzón: solo se validan en el servidor para responderte.</li>
-          <li><strong>Votaciones:</strong> al votar guardamos el recuento agregado (sin identificarte) y una cookie técnica en tu navegador para evitar votos duplicados en la misma votación. No se asocia a ninguna cuenta.</li>
+          <li><strong>Formulario de contacto:</strong> nombre, email y mensaje que tú escribes. Se guardan en nuestra base de datos (Redis de Upstash, alojada en la UE) únicamente para leer tu mensaje y responderte.</li>
+          <li><strong>Votaciones:</strong> al votar guardamos el recuento agregado (sin identificarte) en nuestra base de datos y una cookie técnica en tu navegador para evitar votos duplicados en la misma votación. No se asocia a ninguna cuenta.</li>
+          <li><strong>Perfil e insignias de Mi República:</strong> tu alias, tu equipo favorito y tu actividad (votos emitidos, récord de trivia, artículos leídos) se guardan solo en el almacenamiento local de tu navegador. No salen de tu dispositivo y puedes borrarlos cuando quieras desde la propia página.</li>
           <li><strong>Preferencias de cookies:</strong> tu elección se guarda en tu propio navegador (almacenamiento local), no en nuestros servidores.</li>
           <li><strong>Datos técnicos:</strong> el servidor puede registrar dirección IP y agente de navegador por seguridad y funcionamiento.</li>
-          <li>Todavía <strong>no hay registro de cuentas</strong>: no pedimos contraseñas ni perfiles personales.</li>
+          <li><strong>No hay registro de cuentas</strong>: no pedimos contraseñas. El perfil de Mi República vive en tu navegador, no en nuestros servidores.</li>
         </ul>
         <h2>3. Finalidades y base jurídica</h2>
         <ul>
@@ -28,12 +29,13 @@ export default function Privacidad() {
           <li>Analítica y publicidad, solo si las aceptas en el banner de cookies: tu consentimiento (art. 6.1.a RGPD), retirable en cualquier momento.</li>
         </ul>
         <h2>4. Conservación</h2>
-        <p>Los datos del formulario no se conservan actualmente. Cuando exista buzón o cuentas, se conservarán solo el tiempo necesario para la finalidad y los plazos legales aplicables, y esta política se actualizará.</p>
+        <p>Los mensajes de contacto se conservan solo el tiempo necesario para responder y atender posibles reclamaciones, y después se eliminan. Los recuentos de votos son agregados anónimos y se conservan mientras la votación esté activa.</p>
         <h2>5. Destinatarios y servicios externos</h2>
         <ul>
           <li><strong>Google Analytics 4</strong> (solo si está configurado y aceptas cookies analíticas): medición de audiencia.</li>
           <li><strong>Google AdSense</strong> (solo si está configurado y aceptas cookies publicitarias): Google y sus socios pueden usar cookies para mostrar anuncios personalizados o no personalizados según tu consentimiento. Puedes gestionar tus preferencias en el banner de cookies y en las herramientas de Google: <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Configuración de anuncios de Google</a>.</li>
-          <li>Proveedor de alojamiento web: <P>nombre del hosting cuando se despliegue</P>.</li>
+          <li><strong>Vercel</strong>: alojamiento de la web. <strong>Upstash</strong>: base de datos Redis donde se guardan los recuentos de votos y los mensajes de contacto.</li>
+          <li><strong>TheSportsDB</strong>: fuente de los datos deportivos de Primera y Segunda División que mostramos (clasificación, resultados e índice). No le enviamos datos personales.</li>
         </ul>
         <p>No vendemos tus datos personales.</p>
         <h2>6. Tus derechos</h2>
@@ -43,7 +45,7 @@ export default function Privacidad() {
         <h2>8. Menores</h2>
         <p>La web no está dirigida a menores de 14 años. Si en el futuro hay cuentas, el registro cumplirá la edad mínima aplicable en España.</p>
         <h2>9. Cambios</h2>
-        <p>Si activamos cuentas, suscripciones, analítica o publicidad, actualizaremos esta política antes de que esos tratamientos empiecen.</p>
+        <p>Si activamos suscripciones, analítica o publicidad, actualizaremos esta política antes de que esos tratamientos empiecen.</p>
       </div>
     </section>
   );

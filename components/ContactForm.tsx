@@ -23,7 +23,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contacto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "No se pudo enviar.");
-      setStatus("ok"); setMessage("Mensaje recibido (demo: aún no se envía a ningún buzón real).");
+      setStatus("ok"); setMessage("Mensaje recibido. Gracias por escribir a la República.");
       e.currentTarget.reset();
     } catch (err) {
       setStatus("error"); setMessage(err instanceof Error ? err.message : "Error inesperado.");
@@ -32,7 +32,7 @@ export default function ContactForm() {
 
   const input = "mt-1 w-full rounded-xl border border-[#2a2a30] bg-[#0b0b0d] px-4 py-3 text-white placeholder:text-stone-500";
   return (
-    <form onSubmit={onSubmit} noValidate className="card grid gap-4 p-6" aria-label="Formulario de contacto de demostración">
+    <form onSubmit={onSubmit} noValidate className="card grid gap-4 p-6" aria-label="Formulario de contacto">
       <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold">Escríbenos</h3>
       <label className="text-sm font-medium">Nombre
         <input name="name" required minLength={2} maxLength={80} autoComplete="name" className={input} placeholder="Tu nombre" /></label>

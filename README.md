@@ -1,14 +1,19 @@
 # LA REPÚBLICA DEL FÚTBOL
 
-Plataforma digital de aficionados al fútbol español (Primera y Segunda División): votaciones, polémicas, multiverso IA, bolsa ficticia, guerra de aficiones y juegos.
+Plataforma digital de aficionados al fútbol español (Primera y Segunda División): votaciones, polémicas, multiverso interactivo, índice de juego con datos reales, guerra de aficiones y juegos.
 
 **Estado actual (17 de diciembre de 2026):** publicada en producción en https://la-rep-blica-del-futbol.vercel.app/ (Vercel Hobby, despliegue automático desde GitHub `main`).
 
 - **Contenido editorial real:** `/articulos`, 8 artículos originales evergreen (`lib/articles.ts`).
 - **Datos reales de liga:** `/resultados` con clasificación, últimos resultados y próximos partidos de Primera y Segunda División desde **TheSportsDB** (clave pública gratuita de la API, sin clave personal; `lib/football.ts`, caché de 1 hora, atribución en la página, aviso elegante si la fuente falla y nunca datos inventados). Monogramas propios, sin escudos oficiales.
 - **Votaciones reales:** Parlamento, Tribunal Supremo y voto destacado de portada guardan votos reales vía `/api/votos` (definiciones en `lib/polls.ts`, recuentos desde cero, validación, rate limit básico y cookie anti-doble-voto). **Persistencia:** si existen `UPSTASH_REDIS_REST_URL`/`TOKEN` o `KV_REST_API_URL`/`TOKEN`, los votos se guardan en Upstash Redis (compartidos y permanentes). Sin esas variables se cuentan en memoria del servidor: reales pero no permanentes, y la interfaz lo dice. **Único paso pendiente para persistencia compartida permanente:** en Vercel → Storage → crear una base de datos Redis gratuita (Upstash) y conectarla al proyecto; las variables se inyectan solas y no hace falta tocar código.
-- **Sigue siendo demo, marcado como ficticio:** Bolsa del Fútbol, ranking de Guerra de Aficiones, escenarios del Multiverso y perfil de Mi República.
-- Todavía no hay cuentas, suscripciones ni pagos reales.
+- **Bolsa del Fútbol real:** Índice República calculado solo con datos reales de la clasificación (500 + 10×puntos + 5×diferencia de goles + forma reciente; `lib/indice.ts`, fórmula explicada en la página). Índice de juego, no un mercado financiero.
+- **Guerra de Aficiones real:** votación persistente `aficiones` con los 42 equipos de Primera y Segunda 2026/27 (`lib/teams.ts`); ranking ordenado por votos reales desde cero.
+- **Multiverso real:** 4 escenarios editoriales decididos con votaciones persistentes + generador de universos con plantillas propias y equipos reales (juego de historia alternativa).
+- **Mi República real:** perfil local en el navegador (alias, equipo favorito) e insignias desbloqueables según la actividad real del lector (votos, trivia, juegos, artículos leídos; `lib/activity.ts`). Sin cuentas ni contraseñas.
+- **Laboratorio completo:** trivia de 10 preguntas con récord local, adivina el equipo con datos reales y duelo de penaltis.
+- **Formulario de contacto real:** los mensajes se guardan en Redis (`lrf:contacto`) vía `/api/contacto` cuando existen las variables `KV_*`.
+- No hay suscripciones ni pagos; AdSense y GA4 siguen preparados y desactivados hasta tener identificadores reales.
 
 ## Ejecutar en local
 
@@ -33,8 +38,8 @@ Otros comandos: `npm run lint`, `npm run typecheck`.
 
 ```
 app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), artículos editoriales (/articulos y /articulos/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos
-components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, CookieConsent, AdSlot, ContactForm, SectionHero
-lib/                  site.ts (config y SEO), data.ts (datos demo ficticios), articles.ts (editorial real), polls.ts (votaciones), voteStore.ts (almacén de votos), football.ts (datos TheSportsDB)
+components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, FanWar, ProfileCard, MultiverseGenerator, Games, ArticleTracker, CookieConsent, AdSlot, ContactForm, SectionHero
+lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial), polls.ts (votaciones), voteStore.ts (almacén de votos), football.ts (datos TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
 public/               favicon.svg, ads.txt (la imagen OG 1200×630 y los iconos PNG se generan por código: app/opengraph-image.tsx, app/icon.tsx, app/apple-icon.tsx)
 ```
 
@@ -79,7 +84,7 @@ Ver `.env.example`. Resumen:
 
 - Cabeceras: HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` (en `next.config.ts`).
 - HTTPS: lo termina el hosting (Vercel/Netlify/etc. lo dan por defecto); HSTS ya va en cabeceras. No actives redirecciones que dejen el dominio inaccesible antes de tener certificado.
-- Formulario demo con validación en cliente y servidor, honeypot antispam y rate limit básico en memoria (`app/api/contacto/route.ts`). En producción multi-instancia, mover el rate limit a un almacén compartido.
+- Formulario de contacto con validación en cliente y servidor, honeypot antispam y rate limit básico en memoria; los mensajes se guardan en Redis (`lrf:contacto`, últimos 500) cuando existen las variables `KV_*`.
 - `.env*` fuera de Git salvo `.env.example` sin secretos.
 
 ## Datos que debe aportar la propietaria

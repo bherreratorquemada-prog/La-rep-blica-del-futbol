@@ -1,7 +1,8 @@
 import Link from "next/link";
 import VoteCard from "@/components/VoteCard";
 import AdSlot from "@/components/AdSlot";
-import { fanRanking, market, DEMO } from "@/lib/data";
+import { FanRankingMini } from "@/components/FanWar";
+import { indexTable } from "@/lib/indice";
 import { featuredPoll } from "@/lib/polls";
 import VerdictSummary from "@/components/VerdictSummary";
 import { getLeagues, monogram } from "@/lib/football";
@@ -17,27 +18,30 @@ export const metadata = pageMeta(
 const sections = [
   { href: "/parlamento", title: "Parlamento", desc: "Vota las grandes decisiones del fútbol español." },
   { href: "/tribunal-supremo", title: "Tribunal Supremo", desc: "Juzga polémicas, fichajes y entrenadores." },
-  { href: "/multiverso", title: "Multiverso", desc: "La historia alternativa del fútbol, generada con IA." },
-  { href: "/bolsa-del-futbol", title: "Bolsa del Fútbol", desc: "Cotizaciones virtuales de jugadores. Sin dinero real." },
-  { href: "/guerra-de-aficiones", title: "Guerra de Aficiones", desc: "Rankings y batallas entre hinchadas." },
+  { href: "/multiverso", title: "Multiverso", desc: "La historia alternativa del fútbol, decidida por tus votos." },
+  { href: "/bolsa-del-futbol", title: "Bolsa del Fútbol", desc: "Índice República calculado con datos reales. Sin dinero real." },
+  { href: "/guerra-de-aficiones", title: "Guerra de Aficiones", desc: "El ranking real de hinchadas, voto a voto." },
   { href: "/laboratorio", title: "Laboratorio", desc: "Juegos, trivias y desafíos para demostrar lo que sabes." },
 ];
 
 export default async function Home() {
-  const { primera } = await getLeagues();
+  const { primera, segunda } = await getLeagues();
+  const ticker = [primera, segunda].flatMap((l) => (l ? indexTable(l.table) : []));
   return (
     <>
-      {/* Ticker de la Bolsa (demo) */}
-      <div className="overflow-hidden border-b border-[#2a2a30] bg-[#08080a] py-2" aria-label="Cotizaciones de demostración">
-        <div className="ticker-track flex w-max gap-10 whitespace-nowrap text-sm">
-          {[...market, ...market].map((m, i) => (
-            <span key={i} className="text-stone-300">
-              {m.player} <strong className="text-white">{m.price.toFixed(1)}</strong>{" "}
-              <span className={m.change >= 0 ? "text-green-400" : "text-red-400"}>{m.change >= 0 ? "▲" : "▼"} {Math.abs(m.change)}%</span>
-            </span>
-          ))}
+      {/* Ticker del Índice República (datos reales) */}
+      {ticker.length > 0 && (
+        <div className="overflow-hidden border-b border-[#2a2a30] bg-[#08080a] py-2" aria-label="Índice República de los equipos en cabeza de Primera y Segunda">
+          <div className="ticker-track flex w-max gap-10 whitespace-nowrap text-sm">
+            {[...ticker, ...ticker].map((m, i) => (
+              <span key={i} className="text-stone-300">
+                {m.team} <strong className="text-white">{m.index.toLocaleString("es-ES")}</strong>{" "}
+                <span className={m.formPoints >= 0 ? "text-green-400" : "text-red-400"}>{m.formPoints >= 0 ? "▲" : "▼"} {m.formPoints > 0 ? "+" : ""}{m.formPoints}</span>
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -48,13 +52,13 @@ export default async function Home() {
             El fútbol pertenece a <span className="gold-text">quienes lo sienten</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-300">
-            Votaciones, polémicas, mercado ficticio, guerra de aficiones y juegos. Una república digital donde la afición manda.
+            Votaciones, polémicas, índice con datos reales, guerra de aficiones y juegos. Una república digital donde la afición manda.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link href="/laboratorio" className="btn-gold inline-flex min-h-13 items-center rounded-full px-8 py-3.5 text-lg">Jugar ahora</Link>
             <Link href="/parlamento" className="inline-flex min-h-13 items-center rounded-full border border-[#d4af37] px-8 py-3.5 text-lg font-semibold text-[#f0d98c] transition hover:bg-[#d4af37]/10">Votar en el Parlamento</Link>
           </div>
-          <p className="mt-5 text-xs uppercase tracking-widest text-stone-500">Votaciones reales de lectores · Artículos editoriales · Bolsa y ranking de demostración</p>
+          <p className="mt-5 text-xs uppercase tracking-widest text-stone-500">Votaciones reales de lectores · Artículos editoriales · Datos reales de Primera y Segunda</p>
         </div>
       </section>
 
@@ -96,7 +100,7 @@ export default async function Home() {
                 </li>
               ))}
             </ol>
-            <Link href="/resultados" className="mt-5 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">Clasificación completa, resultados y próximos partidos de Primera y Segunda →</Link>
+            <Link href="/resultados" className="mt-5 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">Resultados y próximos partidos de Primera y Segunda →</Link>
           </div>
         </section>
       )}
@@ -105,16 +109,7 @@ export default async function Home() {
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-5">
         <div className="card p-6 lg:col-span-2">
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Ranking de aficiones</h2>
-          <p className="text-xs uppercase tracking-widest text-stone-500">{DEMO}</p>
-          <ol className="mt-5 grid gap-3">
-            {fanRanking.map((f, i) => (
-              <li key={f.team} className="flex items-center justify-between rounded-xl border border-[#2a2a30] px-4 py-3">
-                <span><strong className="gold-text mr-2">{i + 1}</strong>{f.team}</span>
-                <span className="text-sm text-stone-300">{f.points.toLocaleString("es-ES")} pts <span className="text-[#f0d98c]">{f.trend}</span></span>
-              </li>
-            ))}
-          </ol>
-          <Link href="/guerra-de-aficiones" className="mt-5 inline-block font-semibold text-[#f0d98c]">Ver la guerra completa →</Link>
+          <FanRankingMini />
         </div>
         <div className="lg:col-span-3">
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Artículos de la redacción</h2>

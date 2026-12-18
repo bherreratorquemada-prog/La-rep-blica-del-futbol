@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Poll } from "@/lib/polls";
+import { recordVote } from "@/lib/activity";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -34,6 +35,7 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
       setResult({ tally: d.tally, total: d.total, shared: d.shared });
       setVoted(optionId);
       window.localStorage.setItem(`lrf-voto-${poll.id}`, optionId);
+      recordVote(poll.id);
     } catch {
       setError("No se pudo registrar tu voto. Inténtalo de nuevo.");
     } finally {

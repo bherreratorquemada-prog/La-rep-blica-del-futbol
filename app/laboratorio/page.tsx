@@ -1,25 +1,35 @@
 import SectionHero from "@/components/SectionHero";
 import Quiz from "@/components/Quiz";
+import { PenaltyGame, GuessTeamGame, type GuessTeam } from "@/components/Games";
 import AdSlot from "@/components/AdSlot";
+import { getLeagues } from "@/lib/football";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta("Laboratorio: juegos y trivias de fútbol", "Juega a trivias y desafíos de fútbol español y suma puntos para tu afición.", "/laboratorio");
+export const metadata = pageMeta(
+  "Laboratorio: juegos y trivias de fútbol",
+  "Trivia de fútbol español, duelo de penaltis y adivina el equipo con datos reales de Primera y Segunda. Tu récord alimenta tus insignias.",
+  "/laboratorio"
+);
+export const revalidate = 3600;
 
-export default function Laboratorio() {
+export default async function Laboratorio() {
+  const { primera, segunda } = await getLeagues();
+  const pool: GuessTeam[] = [primera, segunda].flatMap((league) =>
+    league
+      ? league.table.map((r) => ({
+          team: r.team, division: league.shortName, rank: r.rank, points: r.points,
+          played: r.played, goalsFor: r.goalsFor, goalsAgainst: r.goalsAgainst, form: r.form,
+        }))
+      : []
+  );
   return (
     <>
-      <SectionHero kicker="A jugar" title="Laboratorio" lead="Trivias, desafíos y experimentos futbolísticos. Empieza con la trivia de calentamiento: cuatro preguntas, sin registro." />
+      <SectionHero kicker="A jugar" title="Laboratorio" lead="Trivia, penaltis y un juego de adivinar equipos con datos reales de la clasificación. Tu récord y tus partidas alimentan las insignias de Mi República." />
       <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <Quiz />
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <article className="card p-6">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold uppercase">Adivina el once</h2>
-            <p className="mt-2 text-stone-300">Próximamente: reconstruye alineaciones históricas con pistas.</p>
-          </article>
-          <article className="card p-6">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold uppercase">Duelo de penaltis</h2>
-            <p className="mt-2 text-stone-300">Próximamente: reta a otra afición desde los once metros.</p>
-          </article>
+        <div className="mt-6 grid gap-6">
+          <GuessTeamGame pool={pool} />
+          <PenaltyGame />
         </div>
       </section>
       <AdSlot />

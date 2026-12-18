@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdSlot from "@/components/AdSlot";
+import ArticleTracker from "@/components/ArticleTracker";
 import { articles, getArticle, readingMinutes, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
 import { site } from "@/lib/site";
 
@@ -59,6 +60,7 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ArticleTracker slug={article.slug} />
       <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#f0d98c]">{article.tag}</p>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-bold leading-tight sm:text-5xl">{article.title}</h1>

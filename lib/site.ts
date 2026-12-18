@@ -3,7 +3,7 @@ export const site = {
   shortName: "La República",
   slogan: "EL FÚTBOL PERTENECE A QUIENES LO SIENTEN",
   description:
-    "Plataforma de aficionados al fútbol español: votaciones, polémicas, mercado ficticio, guerra de aficiones y juegos. Primera y Segunda División.",
+    "Plataforma de aficionados al fútbol español: votaciones, polémicas, índice con datos reales, guerra de aficiones y juegos. Primera y Segunda División.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   adsenseClientId: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? "",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",

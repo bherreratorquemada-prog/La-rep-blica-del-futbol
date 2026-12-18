@@ -160,7 +160,7 @@ export const articles: Article[] = [
     sectionLabel: "Bolsa del Fútbol",
     publishedAt: "2026-12-17",
     intro:
-      "En la Bolsa del Fútbol de la República las cotizaciones son ficticias, pero la economía real de los clubes modestos es un asunto muy serio. Lejos de los presupuestos astronómicos de la élite europea, decenas de clubes españoles viven cada temporada un ejercicio de equilibrio: pagar nóminas, mantener instalaciones, competir con dignidad y no hipotecar el futuro. Su supervivencia explica buena parte de la salud del fútbol español, porque son ellos quienes sostienen la pirámide sobre la que se apoyan Primera y Segunda.",
+      "En la Bolsa del Fútbol de la República cada equipo cotiza en un índice de juego calculado con datos reales, pero la economía de los clubes modestos es un asunto muy serio. Lejos de los presupuestos astronómicos de la élite europea, decenas de clubes españoles viven cada temporada un ejercicio de equilibrio: pagar nóminas, mantener instalaciones, competir con dignidad y no hipotecar el futuro. Su supervivencia explica buena parte de la salud del fútbol español, porque son ellos quienes sostienen la pirámide sobre la que se apoyan Primera y Segunda.",
     sections: [
       {
         heading: "De dónde sale el dinero",

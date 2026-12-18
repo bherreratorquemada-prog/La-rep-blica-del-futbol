@@ -9,7 +9,7 @@ export default function Terminos() {
       <p className="mt-3 text-sm text-stone-400">Última actualización: diciembre de 2026.</p>
       <div className="prose-legal mt-6">
         <h2>1. Qué es La República del Fútbol</h2>
-        <p>Una plataforma de entretenimiento para aficionados al fútbol español: votaciones, debates, mercado ficticio, rankings y juegos. Es un proyecto independiente, sin afiliación con clubes, ligas ni federaciones. Los contenidos marcados como «demo» o «ficticios» no son información deportiva real.</p>
+        <p>Una plataforma de entretenimiento para aficionados al fútbol español: votaciones, debates, un índice de juego calculado con datos reales, rankings de aficiones y juegos. Es un proyecto independiente, sin afiliación con clubes, ligas ni federaciones. Los datos deportivos proceden de TheSportsDB; los escenarios del Multiverso son un juego de historia alternativa.</p>
         <h2>2. Uso de la web</h2>
         <ul>
           <li>Usa la web de forma lícita y respetuosa con el resto de la afición.</li>
@@ -17,9 +17,9 @@ export default function Terminos() {
           <li>Podemos suspender el acceso de quien incumpla estas normas.</li>
         </ul>
         <h2>3. Cuentas de usuario</h2>
-        <p>Actualmente no hay registro ni inicio de sesión. Cuando se activen, serás responsable de la confidencialidad de tus credenciales y de la actividad de tu cuenta, y estas condiciones se actualizarán antes de su lanzamiento.</p>
-        <h2>4. Juegos y moneda virtual</h2>
-        <p>La Bolsa del Fútbol y el resto de juegos usan moneda y puntos virtuales sin valor económico. No son apuestas ni productos financieros, y no pueden canjearse por dinero.</p>
+        <p>No hay registro ni inicio de sesión: tu perfil de Mi República (alias, equipo e insignias) se guarda solo en tu navegador, sin contraseñas. Si en el futuro se activan cuentas, estas condiciones se actualizarán antes de su lanzamiento.</p>
+        <h2>4. Juegos e Índice República</h2>
+        <p>La Bolsa del Fútbol muestra un índice de juego calculado con datos reales de la clasificación, y el resto de juegos usa puntos sin valor económico. No son apuestas ni productos financieros, no hay dinero real en juego y nada puede canjearse por dinero.</p>
         <h2>5. Suscripciones</h2>
         <p>Actualmente no existen planes de pago ni suscripciones. Si en el futuro se ofrecen, antes de contratar verás precio, duración, renovación, cancelación y reembolsos con total claridad, conforme a la normativa española y europea de consumidores.</p>
         <h2>6. Propiedad intelectual</h2>
@@ -27,7 +27,7 @@ export default function Terminos() {
         <h2>7. Publicidad</h2>
         <p>La web puede mostrar publicidad de terceros (por ejemplo, Google AdSense) solo con tu consentimiento de cookies cuando sea necesario. Nunca te pediremos que hagas clic en anuncios.</p>
         <h2>8. Responsabilidad</h2>
-        <p>Trabajamos para que la web funcione bien, pero no garantizamos disponibilidad ininterrumpida. Los contenidos de entretenimiento y demostración no constituyen asesoramiento de ningún tipo.</p>
+        <p>Trabajamos para que la web funcione bien, pero no garantizamos disponibilidad ininterrumpida. Los contenidos de entretenimiento no constituyen asesoramiento de ningún tipo, y los datos deportivos de terceros pueden contener errores o retrasos.</p>
         <h2>9. Cambios y ley aplicable</h2>
         <p>Podemos actualizar estas condiciones; los cambios relevantes se anunciarán en la web. Se aplica la legislación española.</p>
       </div>

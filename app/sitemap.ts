@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
-import { articles } from "@/lib/articles";
+import { articles, usedCategories } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = ["", "/parlamento", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/articulos", "/mi-republica", "/privacidad", "/terminos", "/cookies"];
@@ -16,5 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
-  return [...main, ...articleEntries];
+  const categoryEntries = usedCategories().map((c) => ({
+    url: `${site.url}/articulos/categoria/${c.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+  return [...main, ...categoryEntries, ...articleEntries];
 }

@@ -1,40 +1,18 @@
 import type { Poll } from "./polls";
+import { redis, sharedStore } from "./redis";
 
-// Almacén de votos.
-// - Si existen UPSTASH_REDIS_REST_URL/TOKEN o KV_REST_API_URL/TOKEN en el
-//   entorno del servidor, los votos se guardan en Upstash Redis (compartido
-//   entre visitantes y permanente). En Vercel: Storage → crear base de datos
-//   Redis gratuita (Upstash) y conectarla al proyecto; las variables se
-//   inyectan solas.
-// - Si no, se usa memoria del servidor: los votos cuentan mientras la
-//   instancia vive, pero NO son persistencia compartida permanente y el
-//   cliente lo indica con honestidad (shared=false).
+// Almacén de votos: Redis compartido y permanente si existen las variables
+// KV_*/UPSTASH_* (ver lib/redis.ts); si no, memoria del servidor (los votos
+// cuentan mientras la instancia vive y el cliente lo indica, shared=false).
+
+export { sharedStore };
 
 export type Tally = Record<string, number>;
-
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
-export const sharedStore = Boolean(redisUrl && redisToken);
 
 const memory = new Map<string, Tally>();
 
 function key(pollId: string) {
   return `lrf:votos:${pollId}`;
-}
-
-async function redis(commands: string[][]): Promise<unknown[]> {
-  const res = await fetch(`${redisUrl}/pipeline`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${redisToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify(commands),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`Redis HTTP ${res.status}`);
-  const data = (await res.json()) as { result?: unknown; error?: string }[];
-  return data.map((d) => {
-    if (d.error) throw new Error(d.error);
-    return d.result;
-  });
 }
 
 function emptyTally(poll: Poll): Tally {

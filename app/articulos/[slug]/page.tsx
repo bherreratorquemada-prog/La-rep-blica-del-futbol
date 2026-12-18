@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdSlot from "@/components/AdSlot";
 import ArticleTracker from "@/components/ArticleTracker";
-import { articles, getArticle, readingMinutes, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
+import { articles, categoryOf, getArticle, readingMinutes, relatedArticles, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
 import { site } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -44,7 +44,8 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
   const article = getArticle(slug);
   if (!article) notFound();
 
-  const related = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const category = categoryOf(article);
+  const related = relatedArticles(article);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -55,6 +56,8 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
     author: { "@type": "Organization", name: ARTICLE_AUTHOR },
     publisher: { "@type": "Organization", name: site.name },
     mainEntityOfPage: `${site.url}/articulos/${article.slug}`,
+    articleSection: category.label,
+    keywords: article.tags.join(", "),
   };
 
   return (
@@ -62,7 +65,11 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ArticleTracker slug={article.slug} />
       <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#f0d98c]">{article.tag}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em]">
+          <Link href={`/articulos/categoria/${category.slug}`} className="inline-flex min-h-11 items-center text-[#f0d98c] underline-offset-4 hover:underline">
+            {category.label}
+          </Link>
+        </p>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-bold leading-tight sm:text-5xl">{article.title}</h1>
         <p className="mt-5 text-sm text-stone-400">
           {ARTICLE_AUTHOR} · <time dateTime={article.publishedAt}>{ARTICLE_DATE_LABEL}</time> · {readingMinutes(article)} min de lectura
@@ -86,6 +93,9 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
             Ir a {article.sectionLabel} →
           </Link>
         </div>
+        <p className="mt-8 text-sm text-stone-400">
+          Etiquetas: {article.tags.join(" · ")}
+        </p>
       </article>
       <AdSlot />
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-labelledby="mas-articulos">
@@ -94,7 +104,10 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((a) => (
             <article key={a.slug} className="card flex flex-col p-6">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">{a.tag} · {readingMinutes(a)} min</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em]">
+                <Link href={`/articulos/categoria/${categoryOf(a).slug}`} className="inline-flex min-h-11 items-center text-[#f0d98c] underline-offset-4 hover:underline">{categoryOf(a).label}</Link>
+                <span className="text-stone-400"> · {readingMinutes(a)} min</span>
+              </p>
               <h3 className="mt-3 flex-1 font-[family-name:var(--font-display)] text-xl font-semibold leading-snug">
                 <Link href={`/articulos/${a.slug}`} className="hover:text-[#f0d98c]">{a.title}</Link>
               </h3>

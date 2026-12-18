@@ -4,7 +4,8 @@ Plataforma digital de aficionados al fútbol español (Primera y Segunda Divisi�
 
 **Estado actual (17 de diciembre de 2026):** publicada en producción en https://la-rep-blica-del-futbol.vercel.app/ (Vercel Hobby, despliegue automático desde GitHub `main`).
 
-- **Contenido editorial real:** `/articulos`, 8 artículos originales evergreen (`lib/articles.ts`).
+- **Contenido editorial real:** `/articulos`, 8 artículos originales evergreen (`lib/articles.ts`), con buscador en cliente (título, resumen, categoría, etiquetas y texto; sin acentos) y categorías navegables en `/articulos/categoria/[slug]` (Segunda División, Aficiones, Arbitraje, Economía, Cantera, Historia; la taxonomía en `lib/articles.ts` admite categorías nuevas, p. ej. Primera División ya definida, y solo se muestran las que tienen artículos). «Más artículos» prioriza la misma categoría.
+- **Popularidad editorial:** contador agregado y anónimo de lecturas por artículo en Redis (`lrf:articulos:vistas`, `lib/viewsStore.ts`, endpoint `/api/articulos/vistas`: POST registra con validación de slug y rate limit, GET devuelve totales y el más leído). La página del artículo registra la lectura con `sendBeacon`, una vez por sesión del navegador, sin cookies nuevas. `/articulos` muestra «El más leído» solo si hay lecturas reales > 0.
 - **Datos reales de liga:** `/resultados` con clasificación, últimos resultados y próximos partidos de Primera y Segunda División desde **TheSportsDB** (clave pública gratuita de la API, sin clave personal; `lib/football.ts`, caché de 1 hora, atribución en la página, aviso elegante si la fuente falla y nunca datos inventados). Escudos de equipo servidos por TheSportsDB (`components/TeamBadge.tsx`, con monograma propio de reserva si la imagen falla; URLs de los 42 equipos en `lib/teams.ts`).
 - **Votaciones reales:** Parlamento, Tribunal Supremo y voto destacado de portada guardan votos reales vía `/api/votos` (definiciones en `lib/polls.ts`, recuentos desde cero, validación, rate limit básico y cookie anti-doble-voto). **Persistencia:** si existen `UPSTASH_REDIS_REST_URL`/`TOKEN` o `KV_REST_API_URL`/`TOKEN`, los votos se guardan en Upstash Redis (compartidos y permanentes). Sin esas variables se cuentan en memoria del servidor: reales pero no permanentes, y la interfaz lo dice. **Único paso pendiente para persistencia compartida permanente:** en Vercel → Storage → crear una base de datos Redis gratuita (Upstash) y conectarla al proyecto; las variables se inyectan solas y no hace falta tocar código.
 - **Bolsa del Fútbol real:** Índice República calculado solo con datos reales de la clasificación (500 + 10×puntos + 5×diferencia de goles + forma reciente; `lib/indice.ts`, fórmula explicada en la página). Índice de juego, no un mercado financiero.
@@ -14,6 +15,16 @@ Plataforma digital de aficionados al fútbol español (Primera y Segunda Divisi�
 - **Laboratorio completo:** trivia de 10 preguntas con récord local, adivina el equipo con datos reales y duelo de penaltis.
 - **Formulario de contacto real:** los mensajes se guardan en Redis (`lrf:contacto`) vía `/api/contacto` cuando existen las variables `KV_*`.
 - No hay suscripciones ni pagos; AdSense y GA4 siguen preparados y desactivados hasta tener identificadores reales.
+
+## Rotación editorial prevista (desde enero de 2027)
+
+Decisión de Blanca (18 de diciembre de 2026): cuando la web esté activa con dominio propio, en enero de 2027, Muse se encargará de renovar los artículos con este ritmo:
+
+- **Cada 24 horas** se sustituyen todos los artículos por piezas nuevas.
+- **Excepción:** el artículo más leído (según el contador agregado de `/api/articulos/vistas`) se mantiene **4 horas más** y después también se sustituye.
+- La popularidad se mide con lecturas reales; nunca se inventan cifras. Al renovar un artículo, su contador parte de cero para el nuevo ciclo.
+- La activación queda para enero, junto con el dominio propio: hasta entonces los artículos actuales permanecen y el contador ya acumula lecturas reales para estrenar la rotación con datos.
+- Cada renovación se publica como el resto de cambios (commit a `main` → despliegue automático en Vercel) y se verifica en producción.
 
 ## Ejecutar en local
 
@@ -37,9 +48,9 @@ Otros comandos: `npm run lint`, `npm run typecheck`.
 ## Estructura
 
 ```
-app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), artículos editoriales (/articulos y /articulos/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos
-components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, FanWar, ProfileCard, MultiverseGenerator, Games, ArticleTracker, CookieConsent, AdSlot, ContactForm, SectionHero
-lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial), polls.ts (votaciones), voteStore.ts (almacén de votos), football.ts (datos TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
+app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), artículos editoriales (/articulos, /articulos/[slug], /articulos/categoria/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos, api/articulos/vistas
+components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, FanWar, ProfileCard, MultiverseGenerator, Games, ArticleTracker, ArticleBrowser (buscador), ArticleCard, CategoryChips, TeamBadge, CookieConsent, AdSlot, ContactForm, SectionHero
+lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial + taxonomía de categorías), polls.ts (votaciones), voteStore.ts (almacén de votos), viewsStore.ts (contador de lecturas), redis.ts (cliente Upstash compartido), football.ts (datos TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
 public/               favicon.svg, ads.txt (la imagen OG 1200×630 y los iconos PNG se generan por código: app/opengraph-image.tsx, app/icon.tsx, app/apple-icon.tsx)
 ```
 

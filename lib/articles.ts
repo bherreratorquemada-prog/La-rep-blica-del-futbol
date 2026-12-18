@@ -8,11 +8,32 @@ export interface ArticleSection {
   paragraphs: string[];
 }
 
+export interface Category {
+  slug: string;
+  label: string;
+  description: string;
+}
+
+// Taxonomía editorial. Para añadir una categoría nueva basta con añadirla
+// aquí y asignarla a un artículo: la navegación, las rutas
+// /articulos/categoria/[slug] y el sitemap se generan solos. Solo se
+// muestran las categorías que tienen al menos un artículo.
+export const categories: Category[] = [
+  { slug: "primera-division", label: "Primera División", description: "La élite del fútbol español: análisis, contexto y cultura de la máxima categoría." },
+  { slug: "segunda-division", label: "Segunda División", description: "La categoría de plata: igualdad, playoff de ascenso y clubes con identidad propia." },
+  { slug: "aficiones", label: "Aficiones", description: "Derbis, desplazamientos y la cultura de grada que sostiene al fútbol español." },
+  { slug: "arbitraje", label: "Arbitraje", description: "VAR, polémica y las decisiones que siguen discutiéndose el lunes." },
+  { slug: "economia", label: "Economía", description: "Presupuestos, derechos de televisión y la supervivencia de los clubes modestos." },
+  { slug: "cantera", label: "Cantera", description: "Formación de futbolistas y la fábrica de identidad del fútbol español." },
+  { slug: "historia", label: "Historia", description: "Estadios, memoria y patrimonio del fútbol español." },
+];
+
 export interface Article {
   slug: string;
   title: string;
   description: string;
-  tag: string;
+  category: string; // slug de categories
+  tags: string[];
   sectionHref: string;
   sectionLabel: string;
   publishedAt: string; // ISO
@@ -29,7 +50,8 @@ export const articles: Article[] = [
     title: "Segunda División: por qué es la liga más igualada del fútbol español",
     description:
       "Veintidós equipos, presupuestos parejos y un playoff que lo cambia todo: las razones estructurales que hacen de Segunda División la competición más imprevisible de España.",
-    tag: "Segunda División",
+    category: "segunda-division",
+    tags: ["ascenso", "playoff", "igualdad"],
     sectionHref: "/parlamento",
     sectionLabel: "Parlamento",
     publishedAt: "2026-12-17",
@@ -71,7 +93,8 @@ export const articles: Article[] = [
     title: "La cultura del derbi: cuando una ciudad se parte en dos",
     description:
       "Sevilla, Madrid, Barcelona, Valencia, el País Vasco o Galicia: el derbi como ritual urbano, identidad y memoria colectiva del fútbol español.",
-    tag: "Cultura futbolística",
+    category: "aficiones",
+    tags: ["derbi", "rivalidad", "cultura de grada"],
     sectionHref: "/guerra-de-aficiones",
     sectionLabel: "Guerra de Aficiones",
     publishedAt: "2026-12-17",
@@ -113,7 +136,8 @@ export const articles: Article[] = [
     title: "El VAR y la polémica arbitral: justicia, tecnología y emoción",
     description:
       "Desde su llegada a España, el videoarbitraje ha cambiado el fútbol y también la discusión: qué ha mejorado, qué sigue generando debate y por qué la polémica no desaparece.",
-    tag: "Tribunal Supremo",
+    category: "arbitraje",
+    tags: ["VAR", "polémica", "árbitros"],
     sectionHref: "/tribunal-supremo",
     sectionLabel: "Tribunal Supremo",
     publishedAt: "2026-12-17",
@@ -155,7 +179,8 @@ export const articles: Article[] = [
     title: "La economía de los clubes modestos: sobrevivir sin perder el alma",
     description:
       "Derechos de televisión, cantera, socios y control económico: así se sostienen los clubes pequeños del fútbol español en la era de los presupuestos gigantes.",
-    tag: "Bolsa del Fútbol",
+    category: "economia",
+    tags: ["clubes modestos", "televisión", "control económico"],
     sectionHref: "/bolsa-del-futbol",
     sectionLabel: "Bolsa del Fútbol",
     publishedAt: "2026-12-17",
@@ -197,7 +222,8 @@ export const articles: Article[] = [
     title: "Las aficiones que viajan: el fútbol también se juega en la carretera",
     description:
       "Desplazamientos masivos, gradas visitantes llenas y una cultura del viaje que define a las mejores hinchadas del fútbol español.",
-    tag: "Guerra de Aficiones",
+    category: "aficiones",
+    tags: ["desplazamientos", "peñas", "grada visitante"],
     sectionHref: "/guerra-de-aficiones",
     sectionLabel: "Guerra de Aficiones",
     publishedAt: "2026-12-17",
@@ -239,7 +265,8 @@ export const articles: Article[] = [
     title: "La cantera: la fábrica de identidad del fútbol español",
     description:
       "De Lezama a La Masía, de la fábrica madridista a las academias de clubes modestos: por qué la cantera es el activo más valioso del fútbol español.",
-    tag: "Laboratorio",
+    category: "cantera",
+    tags: ["formación", "juveniles", "identidad"],
     sectionHref: "/laboratorio",
     sectionLabel: "Laboratorio",
     publishedAt: "2026-12-17",
@@ -281,7 +308,8 @@ export const articles: Article[] = [
     title: "El playoff de ascenso: cuatro equipos, un billete y dos semanas de infarto",
     description:
       "Historia, formato y drama del playoff de Segunda División: la eliminatoria que convierte junio en el mes más emocionante del fútbol español.",
-    tag: "Segunda División",
+    category: "segunda-division",
+    tags: ["playoff", "ascenso", "Primera División"],
     sectionHref: "/parlamento",
     sectionLabel: "Parlamento",
     publishedAt: "2026-12-17",
@@ -323,7 +351,8 @@ export const articles: Article[] = [
     title: "Estadios históricos: catedrales de barrio del fútbol español",
     description:
       "San Mamés, el Ramón Sánchez-Pizjuán, Mestalla, el Benito Villamarín o El Molinón: un recorrido por los campos que guardan la memoria del fútbol español.",
-    tag: "Historia",
+    category: "historia",
+    tags: ["estadios", "memoria", "patrimonio"],
     sectionHref: "/multiverso",
     sectionLabel: "Multiverso",
     publishedAt: "2026-12-17",
@@ -375,4 +404,32 @@ export function readingMinutes(article: Article): number {
     .split(/\s+/)
     .filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
+}
+
+export function getCategory(slug: string): Category | undefined {
+  return categories.find((c) => c.slug === slug);
+}
+
+export function categoryOf(article: Article): Category {
+  return getCategory(article.category) ?? { slug: article.category, label: article.category, description: "" };
+}
+
+/** Categorías con al menos un artículo, en el orden de la taxonomía. */
+export function usedCategories(): (Category & { count: number })[] {
+  return categories
+    .map((c) => ({ ...c, count: articles.filter((a) => a.category === c.slug).length }))
+    .filter((c) => c.count > 0);
+}
+
+export function articlesByCategory(slug: string): Article[] {
+  return articles.filter((a) => a.category === slug);
+}
+
+/** Relacionados: primero los de la misma categoría, después el resto. */
+export function relatedArticles(article: Article, limit = 3): Article[] {
+  const others = articles.filter((a) => a.slug !== article.slug);
+  return [
+    ...others.filter((a) => a.category === article.category),
+    ...others.filter((a) => a.category !== article.category),
+  ].slice(0, limit);
 }

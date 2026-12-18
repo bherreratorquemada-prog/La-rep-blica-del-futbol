@@ -7,7 +7,7 @@ import { featuredPoll } from "@/lib/polls";
 import VerdictSummary from "@/components/VerdictSummary";
 import { getLeagues } from "@/lib/football";
 import TeamBadge from "@/components/TeamBadge";
-import { articles, readingMinutes } from "@/lib/articles";
+import { articles, categoryOf, readingMinutes } from "@/lib/articles";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -119,7 +119,10 @@ export default async function Home() {
           <div className="mt-5 grid gap-5">
             {articles.slice(0, 3).map((a) => (
               <article key={a.slug} className="card p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">{a.tag} · {readingMinutes(a)} min de lectura</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em]">
+                  <Link href={`/articulos/categoria/${categoryOf(a).slug}`} className="inline-flex min-h-11 items-center text-[#f0d98c] underline-offset-4 hover:underline">{categoryOf(a).label}</Link>
+                  <span className="text-stone-400"> · {readingMinutes(a)} min de lectura</span>
+                </p>
                 <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold">
                   <Link href={`/articulos/${a.slug}`} className="hover:text-[#f0d98c]">{a.title}</Link>
                 </h3>

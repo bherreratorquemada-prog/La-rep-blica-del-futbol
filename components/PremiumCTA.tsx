@@ -139,9 +139,9 @@ export default function PremiumCTA({ compacto = false }: { compacto?: boolean })
   return (
     <form onSubmit={apuntarse} className="grid gap-3" aria-label="Lista de espera de Ciudadano de Oro">
       <p className="leading-relaxed text-stone-200">
-        <strong className="text-[#f0d98c]">Se activa en {PREMIUM.activacion}</strong>, con el dominio
-        propio de la República. Déjanos tu correo y serás de las primeras personas en poder hacerte
-        Ciudadano de Oro por {PREMIUM.precio}/{PREMIUM.periodo}. Sin pago ahora y sin compromiso.
+        <strong className="text-[#f0d98c]">Lista de espera, sin pagar nada hoy.</strong> Déjanos
+        tu correo y te avisamos en {PREMIUM.activacion} para hacerte de Oro por {PREMIUM.precio}/
+        {PREMIUM.periodo}, sin permanencia.
       </p>
       <div className="flex flex-wrap gap-3">
         <label className="sr-only" htmlFor={compacto ? "espera-email-compacto" : "espera-email"}>

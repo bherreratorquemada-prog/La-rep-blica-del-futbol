@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { recordGame } from "@/lib/activity";
-import { monogram } from "@/lib/football";
+import TeamBadge from "@/components/TeamBadge";
 
 export type GuessTeam = {
   team: string; division: string; rank: number; points: number;
   played: number; goalsFor: number; goalsAgainst: number; form: string;
+  badge: string;
 };
 
 // Duelo de penaltis: elige lado, el portero elige el suyo. Cinco lanzamientos.
@@ -116,7 +117,11 @@ export function GuessTeamGame({ pool }: { pool: GuessTeam[] }) {
           return (
             <button key={o.team} type="button" disabled={!!picked} onClick={() => pick(o.team)}
               className={`flex min-h-12 items-center gap-3 rounded-xl border border-[#2a2a30] px-4 py-3 text-left font-medium transition enabled:hover:border-[#d4af37] ${state}`}>
-              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[11px] font-bold text-[#f0d98c]">{monogram(o.team)}</span>
+              {picked ? (
+                <TeamBadge name={o.team} badge={o.badge} size={32} />
+              ) : (
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[13px] font-bold text-[#f0d98c]">?</span>
+              )}
               {o.team}{picked && o.team === target.team ? " ✓" : picked === o.team ? " ✗" : ""}
             </button>
           );

@@ -1,6 +1,7 @@
 import SectionHero from "@/components/SectionHero";
 import AdSlot from "@/components/AdSlot";
-import { getLeagues, monogram, FOOTBALL_SOURCE, type LeagueData } from "@/lib/football";
+import { getLeagues, FOOTBALL_SOURCE, type LeagueData } from "@/lib/football";
+import TeamBadge from "@/components/TeamBadge";
 import { indexTable } from "@/lib/indice";
 import { pageMeta } from "@/lib/site";
 
@@ -40,7 +41,7 @@ function IndexLeague({ data }: { data: LeagueData }) {
               <tr key={r.team} className="border-b border-[#2a2a30]/60 last:border-0">
                 <th scope="row" className="px-3 py-3.5">
                   <span className="flex items-center gap-2.5">
-                    <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[11px] font-bold text-[#f0d98c]">{monogram(r.team)}</span>
+                    <TeamBadge name={r.team} badge={r.badge} size={32} />
                     <span className="font-semibold">{r.team}</span>
                   </span>
                 </th>
@@ -94,7 +95,7 @@ export default async function Bolsa() {
         </p>
       )}
       <p className="mx-auto max-w-5xl px-4 pb-4 text-sm text-stone-500 sm:px-6">
-        Fuente de datos: {FOOTBALL_SOURCE}. El Índice República es un juego de la casa calculado con esos datos;
+        Datos y escudos de los equipos vía {FOOTBALL_SOURCE} (los escudos pertenecen a sus clubes). El Índice República es un juego de la casa calculado con esos datos;
         no es un producto financiero ni asesoramiento de inversión.
       </p>
     </>

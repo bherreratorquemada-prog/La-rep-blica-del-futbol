@@ -23,7 +23,7 @@ export default function Terminos() {
         <h2>5. Suscripciones</h2>
         <p>Actualmente no existen planes de pago ni suscripciones. Si en el futuro se ofrecen, antes de contratar verás precio, duración, renovación, cancelación y reembolsos con total claridad, conforme a la normativa española y europea de consumidores.</p>
         <h2>6. Propiedad intelectual</h2>
-        <p>La marca, el diseño y los contenidos propios de La República del Fútbol pertenecen a su titular. No utilizamos escudos ni marcas de clubes. Si publicas contenido en la comunidad, nos cedes una licencia no exclusiva para mostrarlo en la plataforma.</p>
+        <p>La marca, el diseño y los contenidos propios de La República del Fútbol pertenecen a su titular. Los escudos de los clubes se muestran vía TheSportsDB con fines informativos y pertenecen a sus respectivos titulares. Si publicas contenido en la comunidad, nos cedes una licencia no exclusiva para mostrarlo en la plataforma.</p>
         <h2>7. Publicidad</h2>
         <p>La web puede mostrar publicidad de terceros (por ejemplo, Google AdSense) solo con tu consentimiento de cookies cuando sea necesario. Nunca te pediremos que hagas clic en anuncios.</p>
         <h2>8. Responsabilidad</h2>

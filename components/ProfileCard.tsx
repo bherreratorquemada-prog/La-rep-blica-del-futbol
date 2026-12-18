@@ -6,7 +6,7 @@ import {
   type Profile, type Activity,
 } from "@/lib/activity";
 import { teams, teamById } from "@/lib/teams";
-import { monogram } from "@/lib/football";
+import TeamBadge from "@/components/TeamBadge";
 
 export default function ProfileCard() {
   const [profile, setProfile] = useState<Profile>({ alias: "", equipo: "" });
@@ -37,7 +37,7 @@ export default function ProfileCard() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">Tu perfil</p>
         <h2 className="mt-2 flex items-center gap-3 font-[family-name:var(--font-display)] text-3xl font-semibold">
           {team && (
-            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-sm font-bold text-[#f0d98c]">{monogram(team.name)}</span>
+            <TeamBadge name={team.name} badge={team.badge} size={44} />
           )}
           {profile.alias || "Ciudadano de la República"}
         </h2>

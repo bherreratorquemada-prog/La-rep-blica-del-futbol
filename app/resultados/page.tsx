@@ -1,6 +1,7 @@
 import SectionHero from "@/components/SectionHero";
 import AdSlot from "@/components/AdSlot";
-import { getLeagues, monogram, FOOTBALL_SOURCE, type LeagueData, type Match } from "@/lib/football";
+import { getLeagues, FOOTBALL_SOURCE, type LeagueData, type Match } from "@/lib/football";
+import TeamBadge from "@/components/TeamBadge";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -18,12 +19,10 @@ function fmtDate(iso: string) {
   }).format(d);
 }
 
-function Team({ name }: { name: string }) {
+function Team({ name, badge }: { name: string; badge?: string }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[11px] font-bold text-[#f0d98c]">
-        {monogram(name)}
-      </span>
+      <TeamBadge name={name} badge={badge} size={32} />
       <span className="font-medium">{name}</span>
     </span>
   );
@@ -41,7 +40,13 @@ function MatchList({ title, matches, played }: { title: string; matches: Match[]
               {fmtDate(m.date)}{m.round ? ` · Jornada ${m.round}` : ""}
             </p>
             <p className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-              <span>{m.home} <span className="text-stone-500">vs</span> {m.away}</span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <TeamBadge name={m.home} badge={m.homeBadge} size={28} />
+                <span>{m.home}</span>
+                <span className="text-stone-500">vs</span>
+                <TeamBadge name={m.away} badge={m.awayBadge} size={28} />
+                <span>{m.away}</span>
+              </span>
               {played && m.homeScore !== null && m.awayScore !== null && (
                 <strong className="text-[#f0d98c]">{m.homeScore} – {m.awayScore}</strong>
               )}
@@ -82,7 +87,7 @@ function League({ data }: { data: LeagueData }) {
             {data.table.map((r) => (
               <tr key={r.rank} className="border-b border-[#2a2a30]/60 last:border-0">
                 <td className="px-3 py-2.5 font-bold text-[#f0d98c]">{r.rank}</td>
-                <td className="px-3 py-2.5"><Team name={r.team} /></td>
+                <td className="px-3 py-2.5"><Team name={r.team} badge={r.badge} /></td>
                 <td className="px-3 py-2.5 text-center">{r.played}</td>
                 <td className="px-3 py-2.5 text-center">{r.won}</td>
                 <td className="px-3 py-2.5 text-center">{r.drawn}</td>
@@ -122,7 +127,7 @@ export default async function Resultados() {
         </p>
       )}
       <p className="mx-auto max-w-7xl px-4 pb-4 text-sm text-stone-500 sm:px-6">
-        Fuente de datos: {FOOTBALL_SOURCE}. Los monogramas son propios de La República del Fútbol; no usamos escudos oficiales de los clubes.
+        Datos y escudos de los equipos vía {FOOTBALL_SOURCE}. Los escudos pertenecen a sus respectivos clubes.
       </p>
     </>
   );

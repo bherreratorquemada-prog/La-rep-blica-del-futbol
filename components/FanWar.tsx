@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { teams, teamById } from "@/lib/teams";
-import { monogram } from "@/lib/football";
+import TeamBadge from "@/components/TeamBadge";
 import { recordVote } from "@/lib/activity";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
@@ -30,7 +30,7 @@ function Ranking({ result, limit }: { result: Result; limit?: number }) {
         <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#2a2a30] px-4 py-3">
           <span className="flex items-center gap-3">
             <strong className="gold-text w-7 text-lg">{i + 1}</strong>
-            <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[11px] font-bold text-[#f0d98c]">{monogram(t.name)}</span>
+            <TeamBadge name={t.name} badge={t.badge} size={32} />
             <span className="font-medium">{t.name} <span className="text-xs uppercase tracking-wider text-stone-500">· {t.division}</span></span>
           </span>
           <span className="text-sm text-stone-300">{t.votes.toLocaleString("es-ES")} {t.votes === 1 ? "voto" : "votos"}</span>
@@ -102,7 +102,10 @@ export default function FanWar() {
         <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Defiende tus colores</h2>
         {voted ? (
           <p className="mt-3 text-stone-300" role="status">
-            Ya defiendes a <strong className="text-[#f0d98c]">{teamById(voted)?.name}</strong>. Tu voto cuenta en el ranking de abajo.
+            <span className="inline-flex items-center gap-2 align-middle">
+              {teamById(voted) && <TeamBadge name={teamById(voted)!.name} badge={teamById(voted)!.badge} size={28} />}
+              Ya defiendes a <strong className="text-[#f0d98c]">{teamById(voted)?.name}</strong>. Tu voto cuenta en el ranking de abajo.
+            </span>
           </p>
         ) : (
           <>
@@ -140,7 +143,7 @@ export default function FanWar() {
         <div className="mt-5">
           {result ? <Ranking result={result} /> : !error && <p className="text-stone-400" role="status">Cargando…</p>}
         </div>
-        <p className="mt-4 text-sm text-stone-500">Monogramas propios de la República; no usamos escudos oficiales de los clubes.</p>
+        <p className="mt-4 text-sm text-stone-500">Escudos de los equipos vía TheSportsDB; pertenecen a sus respectivos clubes.</p>
       </div>
     </div>
   );

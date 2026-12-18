@@ -18,7 +18,7 @@ export default async function Laboratorio() {
     league
       ? league.table.map((r) => ({
           team: r.team, division: league.shortName, rank: r.rank, points: r.points,
-          played: r.played, goalsFor: r.goalsFor, goalsAgainst: r.goalsAgainst, form: r.form,
+          played: r.played, goalsFor: r.goalsFor, goalsAgainst: r.goalsAgainst, form: r.form, badge: r.badge,
         }))
       : []
   );

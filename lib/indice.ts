@@ -18,6 +18,7 @@ export type IndexEntry = {
   form: string;
   formPoints: number;
   index: number;
+  badge: string;
 };
 
 export function formPoints(form: string): number {
@@ -39,6 +40,7 @@ export function republicaIndex(row: Standing): IndexEntry {
     form: row.form,
     formPoints: fp,
     index: 500 + 10 * row.points + 5 * row.goalDiff + fp,
+    badge: row.badge,
   };
 }
 

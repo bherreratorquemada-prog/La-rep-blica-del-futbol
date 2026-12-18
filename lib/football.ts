@@ -18,6 +18,7 @@ export type Standing = {
   goalDiff: number;
   points: number;
   form: string;
+  badge: string;
   updatedAt: string;
 };
 
@@ -26,6 +27,8 @@ export type Match = {
   date: string; // ISO
   home: string;
   away: string;
+  homeBadge: string;
+  awayBadge: string;
   homeScore: number | null;
   awayScore: number | null;
   round: string;
@@ -62,6 +65,8 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 const score = (v: unknown) => (v === null || v === undefined || v === "" ? null : num(v));
+// La API devuelve el escudo con sufijo /tiny (miniatura); sin él es el tamaño completo.
+const badge = (v: unknown) => String(v ?? "").replace(/\/tiny$/, "");
 
 function toMatches(raw: unknown): Match[] {
   if (!Array.isArray(raw)) return [];
@@ -73,6 +78,8 @@ function toMatches(raw: unknown): Match[] {
         date: String(ev.strTimestamp ?? ev.dateEvent ?? ""),
         home: String(ev.strHomeTeam ?? ""),
         away: String(ev.strAwayTeam ?? ""),
+        homeBadge: badge(ev.strHomeTeamBadge),
+        awayBadge: badge(ev.strAwayTeamBadge),
         homeScore: score(ev.intHomeScore),
         awayScore: score(ev.intAwayScore),
         round: String(ev.intRound ?? ""),
@@ -104,6 +111,7 @@ async function league(id: string, name: string, shortName: string): Promise<Leag
       goalDiff: num(row.intGoalDifference),
       points: num(row.intPoints),
       form: String(row.strForm ?? ""),
+      badge: badge(row.strBadge),
       updatedAt: String(row.dateUpdated ?? ""),
     };
   }).filter((r) => r.team);

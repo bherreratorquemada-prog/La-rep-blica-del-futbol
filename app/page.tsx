@@ -5,7 +5,8 @@ import { FanRankingMini } from "@/components/FanWar";
 import { indexTable } from "@/lib/indice";
 import { featuredPoll } from "@/lib/polls";
 import VerdictSummary from "@/components/VerdictSummary";
-import { getLeagues, monogram } from "@/lib/football";
+import { getLeagues } from "@/lib/football";
+import TeamBadge from "@/components/TeamBadge";
 import { articles, readingMinutes } from "@/lib/articles";
 import { pageMeta } from "@/lib/site";
 
@@ -34,7 +35,8 @@ export default async function Home() {
         <div className="overflow-hidden border-b border-[#2a2a30] bg-[#08080a] py-2" aria-label="Índice República de los equipos en cabeza de Primera y Segunda">
           <div className="ticker-track flex w-max gap-10 whitespace-nowrap text-sm">
             {[...ticker, ...ticker].map((m, i) => (
-              <span key={i} className="text-stone-300">
+              <span key={i} className="inline-flex items-center gap-2 text-stone-300">
+                <TeamBadge name={m.team} badge={m.badge} size={20} />
                 {m.team} <strong className="text-white">{m.index.toLocaleString("es-ES")}</strong>{" "}
                 <span className={m.formPoints >= 0 ? "text-green-400" : "text-red-400"}>{m.formPoints >= 0 ? "▲" : "▼"} {m.formPoints > 0 ? "+" : ""}{m.formPoints}</span>
               </span>
@@ -94,7 +96,7 @@ export default async function Home() {
               {primera.table.slice(0, 5).map((r) => (
                 <li key={r.rank} className="rounded-xl border border-[#2a2a30] px-4 py-3">
                   <p className="flex items-center gap-2"><strong className="gold-text">{r.rank}</strong>
-                    <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[10px] font-bold text-[#f0d98c]">{monogram(r.team)}</span>
+                    <TeamBadge name={r.team} badge={r.badge} size={28} />
                     <span className="font-medium">{r.team}</span></p>
                   <p className="mt-1 text-sm text-stone-400">{r.points} pts · {r.played} partidos</p>
                 </li>

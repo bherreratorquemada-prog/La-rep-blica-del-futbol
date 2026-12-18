@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { teams } from "@/lib/teams";
+import { teams, teamById } from "@/lib/teams";
+import TeamBadge from "@/components/TeamBadge";
 
 // Generador de universos: plantillas propias que combinan equipos reales.
 // Es un juego de historia alternativa: lo que genera es ficción del lector,
@@ -94,7 +95,13 @@ export default function MultiverseGenerator() {
       </button>
       {story && (
         <div className="mt-6 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/5 p-5" role="status">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">Tu universo · {name(teamA)} × {name(teamB)}</p>
+          <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">
+            Tu universo ·
+            {teamById(teamA) && <TeamBadge name={name(teamA)} badge={teamById(teamA)!.badge} size={24} />}
+            {name(teamA)} ×
+            {teamById(teamB) && <TeamBadge name={name(teamB)} badge={teamById(teamB)!.badge} size={24} />}
+            {name(teamB)}
+          </p>
           <p className="mt-3 leading-relaxed text-stone-200">{story}</p>
         </div>
       )}

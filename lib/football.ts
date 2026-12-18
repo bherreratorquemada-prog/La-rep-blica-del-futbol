@@ -1,22 +1,26 @@
 // Datos reales de Primera y Segunda División.
 //
-// Fuente principal si hay clave propia: API-Football (api-sports.io), plan
-// gratuito de 100 peticiones/día, con clasificación COMPLETA y partidos.
-// Se activa poniendo API_FOOTBALL_KEY en el entorno (nunca en el repo).
-// Caché larga (6 h): 3 peticiones por liga y ciclo = 24/día como máximo.
+// Fuente principal: Football Charts (football-charts.com), API pública
+// gratuita: sin clave permite 25 peticiones/día por IP y cubre la
+// temporada actual y la anterior de LaLiga (spain1) y LaLiga2 (spain2)
+// con la clasificación COMPLETA. Con clave gratuita propia
+// (FOOTBALL_CHARTS_API_KEY, registro en football-charts.com/developers)
+// el límite sube a 200/día. Caché de 12 h: 3 peticiones por liga y
+// ciclo = 12/día, dentro del límite sin clave. Atribución exigida por
+// la fuente: «Data by football-charts.com».
 //
-// Sin clave, o si API-Football falla, se usa TheSportsDB (clave pública
-// gratuita de la propia API; solo devuelve los equipos en cabeza), caché 1 h.
-// Si ambas fallan se devuelve null y la página muestra un aviso:
+// Nota verificada en diciembre de 2026: el plan gratuito de API-Football
+// solo cubre temporadas 2022-2024, no la actual, así que no sirve para
+// la clasificación en curso y ya no se usa.
+//
+// Si Football Charts falla se cae a TheSportsDB (clave pública gratuita;
+// solo equipos en cabeza), caché 1 h. Si ambas fallan, null y aviso:
 // nunca datos inventados.
 
+import { badgeForTeamName } from "./teams";
+
 const SPORTSDB_API = "https://www.thesportsdb.com/api/v1/json/123";
-const API_FOOTBALL = "https://v3.football.api-sports.io";
-// Ids de API-Football: LaLiga = 140, Segunda División = 141 (configurables).
-const API_FOOTBALL_LEAGUES = {
-  primera: process.env.API_FOOTBALL_LEAGUE_PRIMERA ?? "140",
-  segunda: process.env.API_FOOTBALL_LEAGUE_SEGUNDA ?? "141",
-};
+const FOOTBALL_CHARTS_API = "https://api.football-charts.com/api/v1";
 
 export type Standing = {
   rank: number;
@@ -56,12 +60,12 @@ export type LeagueData = {
   last: Match[];
   /** Fuente que realmente sirvió estos datos (para la atribución). */
   source: string;
-  /** true si la clasificación es la completa (API-Football). */
+  /** true si la clasificación es la completa (Football Charts). */
   fullTable: boolean;
 };
 
 function seasonStartYear(now = new Date()): number {
-  // La temporada española arranca en agosto; API-Football usa el año de inicio.
+  // La temporada española arranca en agosto.
   return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
 }
 function seasonLabel(now = new Date()): string {
@@ -152,101 +156,122 @@ async function leagueFromSportsDb(id: string, name: string, shortName: string): 
   };
 }
 
-/* ---------------- API-Football (clave propia, plan gratuito) ---------------- */
 
-async function fetchApiFootball(path: string, key: string): Promise<Record<string, unknown> | null> {
+/* ---------------- Football Charts (gratis, sin clave) ---------------- */
+
+async function fetchFootballCharts(path: string): Promise<Record<string, unknown> | null> {
   try {
-    const res = await fetch(`${API_FOOTBALL}${path}`, {
-      headers: { "x-apisports-key": key },
-      // 6 h de caché: con 3 peticiones por liga y ciclo son ≤24/día,
-      // muy por debajo de las 100/día del plan gratuito.
-      next: { revalidate: 21600 },
+    const key = process.env.FOOTBALL_CHARTS_API_KEY;
+    const res = await fetch(`${FOOTBALL_CHARTS_API}${path}`, {
+      headers: key ? { "X-API-Key": key } : undefined,
+      // 12 h de caché: 3 peticiones por liga y ciclo = 12/día,
+      // dentro de las 25/día sin clave (200/día con clave gratuita).
+      next: { revalidate: 43200 },
     });
     if (!res.ok) return null;
-    const json = (await res.json()) as Record<string, unknown>;
-    // API-Football devuelve errores (clave inválida, límite) en `errors`.
-    const errors = json.errors;
-    if (errors && typeof errors === "object" && Object.keys(errors as object).length > 0) return null;
-    return json;
+    return (await res.json()) as Record<string, unknown>;
   } catch {
     return null;
   }
 }
 
-function apiFootballMatches(raw: unknown): Match[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((item) => {
-      const f = item as Record<string, unknown>;
-      const fixture = (f.fixture ?? {}) as Record<string, unknown>;
-      const league = (f.league ?? {}) as Record<string, unknown>;
-      const teams = (f.teams ?? {}) as Record<string, Record<string, unknown>>;
-      const goals = (f.goals ?? {}) as Record<string, unknown>;
-      const round = String(league.round ?? "").replace(/^Regular Season - /i, "");
-      return {
-        id: String(fixture.id ?? ""),
-        date: String(fixture.date ?? ""),
-        home: String(teams.home?.name ?? ""),
-        away: String(teams.away?.name ?? ""),
-        homeBadge: String(teams.home?.logo ?? ""),
-        awayBadge: String(teams.away?.logo ?? ""),
-        homeScore: score(goals.home),
-        awayScore: score(goals.away),
-        round,
-      };
-    })
-    .filter((m) => m.home && m.away);
+function chartsScore(v: unknown): [number | null, number | null] {
+  const m = String(v ?? "").match(/^(\d+)\s*[:\-]\s*(\d+)$/);
+  return m ? [Number(m[1]), Number(m[2])] : [null, null];
 }
 
-async function leagueFromApiFootball(
-  leagueId: string,
+async function leagueFromFootballCharts(
+  league: string,
   name: string,
-  shortName: string,
-  key: string
+  shortName: string
 ): Promise<LeagueData | null> {
-  const season = seasonStartYear();
-  const [standingsJson, nextJson, lastJson] = await Promise.all([
-    fetchApiFootball(`/standings?league=${leagueId}&season=${season}`, key),
-    fetchApiFootball(`/fixtures?league=${leagueId}&season=${season}&next=10`, key),
-    fetchApiFootball(`/fixtures?league=${leagueId}&season=${season}&last=10`, key),
+  const [tableJson, resultsJson, fixturesJson] = await Promise.all([
+    fetchFootballCharts(`/leagues/${league}/table/`),
+    fetchFootballCharts(`/leagues/${league}/results/`),
+    fetchFootballCharts(`/leagues/${league}/fixtures/`),
   ]);
-  const response = standingsJson?.response;
-  if (!Array.isArray(response) || response.length === 0) return null;
-  const leagueObj = ((response[0] as Record<string, unknown>)?.league ?? {}) as Record<string, unknown>;
-  const groups = leagueObj.standings;
-  if (!Array.isArray(groups) || !Array.isArray(groups[0]) || groups[0].length === 0) return null;
-  const table: Standing[] = (groups[0] as unknown[]).map((r) => {
-    const row = r as Record<string, unknown>;
-    const team = (row.team ?? {}) as Record<string, unknown>;
-    const all = (row.all ?? {}) as Record<string, unknown>;
-    const goals = (all.goals ?? {}) as Record<string, unknown>;
-    return {
-      rank: num(row.rank),
-      team: String(team.name ?? ""),
-      played: num(all.played),
-      won: num(all.win),
-      drawn: num(all.draw),
-      lost: num(all.lose),
-      goalsFor: num(goals.for),
-      goalsAgainst: num(goals.against),
-      goalDiff: num(row.goalsDiff),
-      points: num(row.points),
-      form: String(row.form ?? ""),
-      badge: String(team.logo ?? ""),
-      updatedAt: String(row.update ?? ""),
-    };
-  }).filter((r) => r.team);
+  const rawTable = tableJson?.table;
+  if (!Array.isArray(rawTable) || rawTable.length === 0) return null;
+  const table: Standing[] = rawTable
+    .map((r) => {
+      const row = r as Record<string, unknown>;
+      const team = String(row.team ?? "");
+      return {
+        rank: num(row.position),
+        team,
+        played: num(row.played),
+        won: num(row.won),
+        drawn: num(row.drawn),
+        lost: num(row.lost),
+        goalsFor: num(row.goals_for),
+        goalsAgainst: num(row.goals_against),
+        goalDiff: num(row.goal_difference),
+        points: num(row.points),
+        form: String(row.last_5_form ?? ""),
+        badge: badgeForTeamName(team) ?? "",
+        updatedAt: String(row.updated_at ?? ""),
+      };
+    })
+    .filter((r) => r.team);
   if (table.length === 0) return null;
   table.sort((a, b) => a.rank - b.rank);
+
+  const rawResults = Array.isArray(resultsJson?.matches) ? resultsJson.matches : [];
+  const last: Match[] = rawResults
+    .map((item) => {
+      const m = item as Record<string, unknown>;
+      const [hs, as] = chartsScore(m.score);
+      const home = String(m.homeTeam ?? "");
+      const away = String(m.awayTeam ?? "");
+      return {
+        id: String(m.id ?? ""),
+        date: String(m.kickoff_utc ?? m.date ?? ""),
+        home,
+        away,
+        homeBadge: badgeForTeamName(home) ?? "",
+        awayBadge: badgeForTeamName(away) ?? "",
+        homeScore: hs,
+        awayScore: as,
+        round: "",
+      };
+    })
+    .filter((m) => m.home && m.away)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 10);
+
+  const rawFixtures = Array.isArray(fixturesJson?.matches) ? fixturesJson.matches : [];
+  const next: Match[] = rawFixtures
+    .map((item) => {
+      const m = item as Record<string, unknown>;
+      const home = String(m.home_team ?? "");
+      const away = String(m.away_team ?? "");
+      const date = String(m.match_date ?? "");
+      const time = String(m.time ?? "");
+      return {
+        id: String(m.slug ?? `${date}-${home}-${away}`),
+        date: time ? `${date}T${time}:00Z` : date,
+        home,
+        away,
+        homeBadge: badgeForTeamName(home) ?? "",
+        awayBadge: badgeForTeamName(away) ?? "",
+        homeScore: null,
+        awayScore: null,
+        round: "",
+      };
+    })
+    .filter((m) => m.home && m.away)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 10);
+
   return {
-    id: leagueId,
+    id: league,
     name,
     shortName,
     season: seasonLabel(),
     table,
-    next: apiFootballMatches(nextJson?.response).slice(0, 10),
-    last: apiFootballMatches(lastJson?.response).slice(0, 10),
-    source: "API-Football",
+    next,
+    last,
+    source: "football-charts.com",
     fullTable: true,
   };
 }
@@ -254,23 +279,19 @@ async function leagueFromApiFootball(
 /* ---------------- Entrada pública ---------------- */
 
 export async function getLeagues(): Promise<{ primera: LeagueData | null; segunda: LeagueData | null }> {
-  const key = process.env.API_FOOTBALL_KEY;
   const load = async (
-    apiFootballId: string,
+    chartsLeague: string,
     sportsDbId: string,
     name: string,
     shortName: string
   ): Promise<LeagueData | null> => {
-    if (key) {
-      const fromApi = await leagueFromApiFootball(apiFootballId, name, shortName, key);
-      if (fromApi) return fromApi;
-      // Clave inválida, límite alcanzado o fallo: se cae a TheSportsDB.
-    }
+    const fromCharts = await leagueFromFootballCharts(chartsLeague, name, shortName);
+    if (fromCharts) return fromCharts;
     return leagueFromSportsDb(sportsDbId, name, shortName);
   };
   const [primera, segunda] = await Promise.all([
-    load(API_FOOTBALL_LEAGUES.primera, "4335", "Primera División", "Primera"),
-    load(API_FOOTBALL_LEAGUES.segunda, "4400", "Segunda División", "Segunda"),
+    load("spain1", "4335", "Primera División", "Primera"),
+    load("spain2", "4400", "Segunda División", "Segunda"),
   ]);
   return { primera, segunda };
 }

@@ -127,8 +127,8 @@ export default async function Resultados() {
         </p>
       )}
       <p className="mx-auto max-w-7xl px-4 pb-4 text-sm text-stone-500 sm:px-6">
-        Datos y escudos de los equipos vía {[primera, segunda].filter(Boolean).map((l) => l!.source).filter((v, i, a) => a.indexOf(v) === i).join(" y ") || "la fuente de datos deportivos"}.
-        Los escudos pertenecen a sus respectivos clubes.
+        Datos vía {[primera, segunda].filter(Boolean).map((l) => l!.source).filter((v, i, a) => a.indexOf(v) === i).join(" y ") || "la fuente de datos deportivos"}.
+        Escudos vía TheSportsDB; pertenecen a sus respectivos clubes.
         {[primera, segunda].some((l) => l && !l.fullTable) &&
           " La fuente gratuita actual solo devuelve los equipos en cabeza de cada clasificación."}
       </p>

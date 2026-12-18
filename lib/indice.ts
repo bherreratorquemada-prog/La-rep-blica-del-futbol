@@ -1,7 +1,7 @@
 import type { Standing } from "./football";
 
 // Índice República: índice de juego calculado SOLO con datos reales de la
-// clasificación (TheSportsDB). No es un mercado financiero ni hay dinero.
+// clasificación (Football Charts, con TheSportsDB de reserva). No es un mercado financiero ni hay dinero.
 //
 // Fórmula (explicada también en la página de la Bolsa):
 //   Índice = 500

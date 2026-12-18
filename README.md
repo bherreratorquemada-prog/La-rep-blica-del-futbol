@@ -6,7 +6,7 @@ Plataforma digital de aficionados al fútbol español (Primera y Segunda Divisi�
 
 - **Contenido editorial real:** `/articulos`, 8 artículos originales evergreen (`lib/articles.ts`), con buscador en cliente (título, resumen, categoría, etiquetas y texto; sin acentos) y categorías navegables en `/articulos/categoria/[slug]` (Segunda División, Aficiones, Arbitraje, Economía, Cantera, Historia; la taxonomía en `lib/articles.ts` admite categorías nuevas, p. ej. Primera División ya definida, y solo se muestran las que tienen artículos). «Más artículos» prioriza la misma categoría.
 - **Popularidad editorial:** contador agregado y anónimo de lecturas por artículo en Redis (`lrf:articulos:vistas`, `lib/viewsStore.ts`, endpoint `/api/articulos/vistas`: POST registra con validación de slug y rate limit, GET devuelve totales y el más leído). La página del artículo registra la lectura con `sendBeacon`, una vez por sesión del navegador, sin cookies nuevas. `/articulos` muestra «El más leído» solo si hay lecturas reales > 0.
-- **Datos reales de liga:** `/resultados` con clasificación, últimos resultados y próximos partidos de Primera y Segunda División desde **TheSportsDB** (clave pública gratuita de la API, sin clave personal; `lib/football.ts`, caché de 1 hora, atribución en la página, aviso elegante si la fuente falla y nunca datos inventados). Escudos de equipo servidos por TheSportsDB (`components/TeamBadge.tsx`, con monograma propio de reserva si la imagen falla; URLs de los 42 equipos en `lib/teams.ts`).
+- **Datos reales de liga:** `/resultados` con clasificación **completa**, últimos resultados y próximos partidos de Primera (20 equipos) y Segunda (22) desde **Football Charts** (football-charts.com; API gratuita sin clave, 25 peticiones/día por IP, temporada actual y anterior; `lib/football.ts`, caché de 12 horas = 12 peticiones/día, atribución «Data by football-charts.com» en la página, aviso elegante si la fuente falla y nunca datos inventados). Si Football Charts falla, cae a TheSportsDB (solo equipos en cabeza). Escudos de equipo servidos por TheSportsDB (`components/TeamBadge.tsx`, con monograma propio de reserva si la imagen falla; URLs de los 42 equipos en `lib/teams.ts`).
 - **Votaciones reales:** Parlamento, Tribunal Supremo y voto destacado de portada guardan votos reales vía `/api/votos` (definiciones en `lib/polls.ts`, recuentos desde cero, validación, rate limit básico y cookie anti-doble-voto). **Persistencia:** si existen `UPSTASH_REDIS_REST_URL`/`TOKEN` o `KV_REST_API_URL`/`TOKEN`, los votos se guardan en Upstash Redis (compartidos y permanentes). Sin esas variables se cuentan en memoria del servidor: reales pero no permanentes, y la interfaz lo dice. **Único paso pendiente para persistencia compartida permanente:** en Vercel → Storage → crear una base de datos Redis gratuita (Upstash) y conectarla al proyecto; las variables se inyectan solas y no hace falta tocar código.
 - **Bolsa del Fútbol real:** Índice República calculado solo con datos reales de la clasificación (500 + 10×puntos + 5×diferencia de goles + forma reciente; `lib/indice.ts`, fórmula explicada en la página). Índice de juego, no un mercado financiero.
 - **Guerra de Aficiones real:** votación persistente `aficiones` con los 42 equipos de Primera y Segunda 2026/27 (`lib/teams.ts`); ranking ordenado por votos reales desde cero.
@@ -15,7 +15,7 @@ Plataforma digital de aficionados al fútbol español (Primera y Segunda Divisi�
 - **Laboratorio completo:** trivia de 10 preguntas con récord local, adivina el equipo con datos reales y duelo de penaltis.
 - **Contacto:** página `/contacto` con el formulario, bloque de contacto al cierre de la portada y enlace en navegación y pie. Los mensajes se guardan en Redis (`lrf:contacto`) vía `/api/contacto` cuando existen las variables `KV_*`; si además existen `RESEND_API_KEY` y `CONTACT_EMAIL_TO`, también se envían por correo a la propietaria vía Resend (reply-to = email del visitante). Sin ninguna de las dos vías configuradas, el endpoint responde 503 honesto.
 - **Analítica de visitas:** Vercel Web Analytics (`@vercel/analytics`, `components/AnalyticsGate.tsx`) integrada en el layout pero **condicionada al consentimiento**: solo se carga si el visitante acepta la categoría «analíticas» del banner; si rechaza o no ha elegido, no se carga. Es medición anónima y agregada, sin cookies. **Paso pendiente en Vercel:** activar Analytics en el panel del proyecto (pestaña Analytics → Enable) para que empiece a recoger datos; hasta entonces no recoge nada. GA4 sigue preparado y desactivado sin ID.
-- **Datos deportivos con clave propia (preparado):** si existe `API_FOOTBALL_KEY`, `lib/football.ts` usa **API-Football** (plan gratuito, 100 peticiones/día) para la clasificación **completa** y partidos de Primera (id 140) y Segunda (id 141), con caché de 6 horas (≤24 peticiones/día) y escudos de la propia API. Sin clave, o si la API falla, cae a TheSportsDB como hasta ahora. La atribución en Resultados/Bolsa nombra la fuente que realmente sirvió los datos.
+- **Datos deportivos, límites y clave opcional:** Football Charts sin clave permite 25 peticiones/día por IP; con clave gratuita propia (`FOOTBALL_CHARTS_API_KEY`, registro en football-charts.com/developers) sube a 200/día. La atribución en Resultados/Bolsa nombra la fuente que realmente sirvió los datos. Nota verificada en diciembre de 2026: el plan gratuito de **API-Football solo cubre temporadas 2022-2024, no la actual**, así que no sirve para la clasificación en curso y no se usa (la variable `API_FOOTBALL_KEY` que pueda existir en Vercel ya no tiene efecto).
 - No hay suscripciones ni pagos; AdSense y GA4 siguen preparados y desactivados hasta tener identificadores reales.
 
 ## Rotación editorial prevista (desde enero de 2027)
@@ -52,7 +52,7 @@ Otros comandos: `npm run lint`, `npm run typecheck`.
 ```
 app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), /contacto, artículos editoriales (/articulos, /articulos/[slug], /articulos/categoria/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos, api/articulos/vistas
 components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, FanWar, ProfileCard, MultiverseGenerator, Games, ArticleTracker, ArticleBrowser (buscador), ArticleCard, CategoryChips, TeamBadge, CookieConsent, AnalyticsGate (Vercel Analytics con consentimiento), AdSlot, ContactForm, SectionHero
-lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial + taxonomía de categorías), polls.ts (votaciones), voteStore.ts (almacén de votos), viewsStore.ts (contador de lecturas), redis.ts (cliente Upstash compartido), football.ts (datos API-Football con clave propia o TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
+lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial + taxonomía de categorías), polls.ts (votaciones), voteStore.ts (almacén de votos), viewsStore.ts (contador de lecturas), redis.ts (cliente Upstash compartido), football.ts (datos Football Charts, reserva TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
 public/               favicon.svg, ads.txt (la imagen OG 1200×630 y los iconos PNG se generan por código: app/opengraph-image.tsx, app/icon.tsx, app/apple-icon.tsx)
 ```
 
@@ -70,8 +70,7 @@ Ver `.env.example`. Resumen:
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase futuro | Aún no se usan |
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor | Jamás en el frontend ni en Git |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` / `KV_REST_API_TOKEN`) | Persistencia compartida permanente de votos | Sin ellas, votos en memoria del servidor; en Vercel se inyectan al conectar un Redis gratuito de Upstash |
-| `API_FOOTBALL_KEY` | Clave propia de API-Football (clasificación completa) | Vacío = TheSportsDB. Registro gratuito en dashboard.api-football.com; ponerla solo en Vercel, nunca en Git |
-| `API_FOOTBALL_LEAGUE_PRIMERA` / `API_FOOTBALL_LEAGUE_SEGUNDA` | Ids de liga en API-Football | Por defecto 140 (Primera) y 141 (Segunda) |
+| `FOOTBALL_CHARTS_API_KEY` | Clave gratuita opcional de Football Charts (200 peticiones/día en vez de 25 sin clave) | Vacío = sin clave, suficiente con la caché de 12 h. Registro gratuito en football-charts.com/developers; ponerla solo en Vercel, nunca en Git |
 | `RESEND_API_KEY` + `CONTACT_EMAIL_TO` | Enviar los mensajes de contacto por correo (Resend) | Sin ellas, los mensajes solo se guardan en Redis. `CONTACT_EMAIL_FROM` opcional (defecto `onboarding@resend.dev`; para remitir desde dominio propio hay que verificarlo en Resend) |
 
 ## Cookies, consentimiento y CMP
@@ -96,12 +95,9 @@ Ver `.env.example`. Resumen:
 2. En el panel de Vercel del proyecto, pestaña **Analytics**, pulsa **Enable** (plan Hobby incluido). Sin este paso no se recoge ningún dato.
 3. Las visitas de quienes rechacen las analíticas no se miden: es intencionado.
 
-## Activar la clasificación completa (API-Football gratis)
+## Clasificación completa (Football Charts gratis)
 
-1. Regístrate gratis en [dashboard.api-football.com](https://dashboard.api-football.com) (plan Free: 100 peticiones/día, sin tarjeta).
-2. Copia tu clave de la sección «My Access» / API Key del panel.
-3. En Vercel → proyecto → Settings → Environment Variables, crea `API_FOOTBALL_KEY` con esa clave (Production, Preview y Development) y redespliega.
-4. La web pasará a mostrar la clasificación completa de Primera y Segunda con caché de 6 horas (≤24 peticiones/día). Si la clave falla o se agota el cupo, cae sola a TheSportsDB. Nunca pongas la clave en el repo.
+Ya activa sin hacer nada: Football Charts da la tabla completa actual de Primera y Segunda sin clave (25 peticiones/día por IP; la web usa 12/día con caché de 12 horas). Opcional, para ampliar el límite a 200/día: regístrate gratis en [football-charts.com/developers](https://www.football-charts.com/developers), copia tu clave y ponla en Vercel como `FOOTBALL_CHARTS_API_KEY`, y redespliega. Nunca pongas la clave en el repo. (API-Football gratis no sirve: solo cubre temporadas 2022-2024, verificado en diciembre de 2026.)
 
 ## Activar el correo de contacto (Resend)
 

@@ -9,7 +9,7 @@ export default function Terminos() {
       <p className="mt-3 text-sm text-stone-400">Última actualización: diciembre de 2026.</p>
       <div className="prose-legal mt-6">
         <h2>1. Qué es La República del Fútbol</h2>
-        <p>Una plataforma de entretenimiento para aficionados al fútbol español: votaciones, debates, un índice de juego calculado con datos reales, rankings de aficiones y juegos. Es un proyecto independiente, sin afiliación con clubes, ligas ni federaciones. Los datos deportivos proceden de TheSportsDB o de API-Football, según la fuente activa; los escenarios del Multiverso son un juego de historia alternativa.</p>
+        <p>Una plataforma de entretenimiento para aficionados al fútbol español: votaciones, debates, un índice de juego calculado con datos reales, rankings de aficiones y juegos. Es un proyecto independiente, sin afiliación con clubes, ligas ni federaciones. Los datos deportivos proceden de Football Charts (football-charts.com) o, si esa fuente falla, de TheSportsDB; los escenarios del Multiverso son un juego de historia alternativa.</p>
         <h2>2. Uso de la web</h2>
         <ul>
           <li>Usa la web de forma lícita y respetuosa con el resto de la afición.</li>
@@ -23,7 +23,7 @@ export default function Terminos() {
         <h2>5. Suscripciones</h2>
         <p>Actualmente no existen planes de pago ni suscripciones. Si en el futuro se ofrecen, antes de contratar verás precio, duración, renovación, cancelación y reembolsos con total claridad, conforme a la normativa española y europea de consumidores.</p>
         <h2>6. Propiedad intelectual</h2>
-        <p>La marca, el diseño y los contenidos propios de La República del Fútbol pertenecen a su titular. Los escudos de los clubes se muestran vía la fuente de datos deportivos activa (TheSportsDB o API-Football) con fines informativos y pertenecen a sus respectivos titulares. Si publicas contenido en la comunidad, nos cedes una licencia no exclusiva para mostrarlo en la plataforma.</p>
+        <p>La marca, el diseño y los contenidos propios de La República del Fútbol pertenecen a su titular. Los escudos de los clubes se muestran vía TheSportsDB con fines informativos y pertenecen a sus respectivos titulares. Si publicas contenido en la comunidad, nos cedes una licencia no exclusiva para mostrarlo en la plataforma.</p>
         <h2>7. Publicidad</h2>
         <p>La web puede mostrar publicidad de terceros (por ejemplo, Google AdSense) solo con tu consentimiento de cookies cuando sea necesario. Nunca te pediremos que hagas clic en anuncios.</p>
         <h2>8. Responsabilidad</h2>

@@ -77,7 +77,7 @@ export default async function Bolsa() {
             La forma reciente suma los últimos cinco partidos de liga: victoria +15, empate +5 y derrota −10.
             Ese componente es la tendencia que ves en cada fila: si un equipo viene ganando, su índice sube;
             si encadena derrotas, baja. Los datos proceden de la clasificación real de la temporada en curso
-            y se actualizan periódicamente (cada hora con la fuente gratuita actual; cada seis horas con la clave propia de API-Football).
+            y se actualizan periódicamente (cada doce horas desde la fuente gratuita).
           </p>
         </div>
       </section>
@@ -95,7 +95,7 @@ export default async function Bolsa() {
         </p>
       )}
       <p className="mx-auto max-w-5xl px-4 pb-4 text-sm text-stone-500 sm:px-6">
-        Datos y escudos de los equipos vía {[primera, segunda].filter(Boolean).map((l) => l!.source).filter((v, i, a) => a.indexOf(v) === i).join(" y ") || "la fuente de datos deportivos"} (los escudos pertenecen a sus clubes). El Índice República es un juego de la casa calculado con esos datos;
+        Datos vía {[primera, segunda].filter(Boolean).map((l) => l!.source).filter((v, i, a) => a.indexOf(v) === i).join(" y ") || "la fuente de datos deportivos"} (escudos vía TheSportsDB; pertenecen a sus clubes). El Índice República es un juego de la casa calculado con esos datos;
         no es un producto financiero ni asesoramiento de inversión.
       </p>
     </>

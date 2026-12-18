@@ -63,6 +63,14 @@ const norm = (s: string) =>
     .replace(/-de-/g, "-");
 
 export function badgeForTeamName(name: string): string | undefined {
-  const n = norm(name);
+  const aliases: Record<string, string> = {
+    "atl-madrid": "atletico-madrid",
+    betis: "real-betis",
+    "ath-bilbao": "athletic-club",
+    "dep-a-coruna": "deportivo-la-coruna",
+    gijon: "sporting-gijon",
+    "celta-vigo-b": "celta-fortuna",
+  };
+  const n = aliases[norm(name)] ?? norm(name);
   return teams.find((t) => norm(t.name) === n)?.badge;
 }

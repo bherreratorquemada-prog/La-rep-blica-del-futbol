@@ -38,7 +38,7 @@ export default function Privacidad() {
           <li><strong>Resend</strong> (si el envío por correo está configurado): remite los mensajes del formulario de contacto al correo de la propietaria.</li>
           <li><strong>Google AdSense</strong> (solo si está configurado y aceptas cookies publicitarias): Google y sus socios pueden usar cookies para mostrar anuncios personalizados o no personalizados según tu consentimiento. Puedes gestionar tus preferencias en el banner de cookies y en las herramientas de Google: <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Configuración de anuncios de Google</a>.</li>
           <li><strong>Vercel</strong>: alojamiento de la web. <strong>Upstash</strong>: base de datos Redis donde se guardan los recuentos de votos, el contador agregado de lecturas de artículos y los mensajes de contacto.</li>
-          <li><strong>TheSportsDB y API-Football</strong>: fuentes de los datos deportivos de Primera y Segunda División que mostramos (clasificación, resultados, escudos e índice). No les enviamos datos personales.</li>
+          <li><strong>Football Charts (football-charts.com) y TheSportsDB</strong>: fuentes de los datos deportivos de Primera y Segunda División que mostramos (clasificación, resultados, escudos e índice). No les enviamos datos personales.</li>
         </ul>
         <p>No vendemos tus datos personales.</p>
         <h2>6. Tus derechos</h2>

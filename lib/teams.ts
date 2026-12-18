@@ -70,6 +70,10 @@ export function badgeForTeamName(name: string): string | undefined {
     "dep-a-coruna": "deportivo-la-coruna",
     gijon: "sporting-gijon",
     "celta-vigo-b": "celta-fortuna",
+    alaves: "deportivo-alaves",
+    valladolid: "real-valladolid",
+    oviedo: "real-oviedo",
+    albacete: "albacete-balompie",
   };
   const n = aliases[norm(name)] ?? norm(name);
   return teams.find((t) => norm(t.name) === n)?.badge;

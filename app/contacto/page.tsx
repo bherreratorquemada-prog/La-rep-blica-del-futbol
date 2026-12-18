@@ -29,6 +29,10 @@ export default function Contacto() {
               clasificación no cuadra, dinos cuál y lo revisamos.
             </li>
             <li>
+              <strong className="text-[#f0d98c]">Correo directo:</strong> también puedes escribirnos a{" "}
+              <a href="mailto:republicadelfutbol2026@gmail.com" className="text-[#f0d98c] underline">republicadelfutbol2026@gmail.com</a>.
+            </li>
+            <li>
               <strong className="text-[#f0d98c]">Tus datos:</strong> solo usamos tu nombre, email y mensaje para
               leer tu correo y responderte, como explica la{" "}
               <a href="/privacidad" className="text-[#f0d98c] underline">política de privacidad</a>.

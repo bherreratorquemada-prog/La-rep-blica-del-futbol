@@ -121,7 +121,7 @@ Ya activa sin hacer nada: Football Charts da la tabla completa actual de Primera
 
 ## Datos que debe aportar la propietaria
 
-- Responsable legal: nombre/razón social, NIF, domicilio y email de contacto (marcados `[PENDIENTE: …]` en `/privacidad`).
+- Responsable legal publicado en `/privacidad` (nombre, NIF, domicilio y email de contacto facilitados por la propietaria).
 - Dominio definitivo (para `NEXT_PUBLIC_SITE_URL`, canonical, sitemap y ads.txt).
 - Cuenta e ID de AdSense tras la aprobación de Google; ID de GA4 si se quiere analítica.
 - Proveedor de hosting y, en su caso, proyecto de Supabase para cuentas reales.
@@ -129,7 +129,7 @@ Ya activa sin hacer nada: Football Charts da la tabla completa actual de Primera
 
 ## Estado de las 21 tareas
 
-**Completadas en esta versión:** 1 Privacidad (con campos pendientes de datos), 2 Términos, 3 Secretos fuera del frontend, 4 HTTPS preparado (HSTS + CSP; certificado del hosting), 5 Cookies con consentimiento por categorías, 6 SEO (metadata, canonical, OG/Twitter, Schema.org), 7 Imagen al compartir 1200×630, 8 Favicon, 9 Sitemap y robots, 10 ALT descriptivos, 11 Imágenes optimizadas (PNG ligero + SVG; sin fotos pesadas), 12 Rendimiento (fuentes autoalojadas, JS mínimo, espacios de anuncio reservados anti-CLS), 13 Contraste AA, 14 Versión móvil responsive, 15 Página 404 propia, 16 Enlaces internos funcionales, 17 Validación de formularios cliente+servidor, 18 Antispam (honeypot + rate limit), 20 CTA principal claro («Jugar ahora»).
+**Completadas en esta versión:** 1 Privacidad (con datos del responsable publicados), 2 Términos, 3 Secretos fuera del frontend, 4 HTTPS preparado (HSTS + CSP; certificado del hosting), 5 Cookies con consentimiento por categorías, 6 SEO (metadata, canonical, OG/Twitter, Schema.org), 7 Imagen al compartir 1200×630, 8 Favicon, 9 Sitemap y robots, 10 ALT descriptivos, 11 Imágenes optimizadas (PNG ligero + SVG; sin fotos pesadas), 12 Rendimiento (fuentes autoalojadas, JS mínimo, espacios de anuncio reservados anti-CLS), 13 Contraste AA, 14 Versión móvil responsive, 15 Página 404 propia, 16 Enlaces internos funcionales, 17 Validación de formularios cliente+servidor, 18 Antispam (honeypot + rate limit), 20 CTA principal claro («Jugar ahora»).
 
 **Preparadas, pendientes de configuración:** 19 Analítica GA4 (falta ID), 21 AdSense (falta aprobación e ID; ads.txt con instrucciones, sin líneas inventadas).
 

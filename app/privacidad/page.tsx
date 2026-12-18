@@ -3,8 +3,6 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta("Política de privacidad", "Cómo tratamos tus datos personales en La República del Fútbol, conforme al RGPD y la LOPDGDD.", "/privacidad");
 
-const P = ({ children }: { children: string }) => <span className="pending">[PENDIENTE: {children}]</span>;
-
 export default function Privacidad() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
@@ -12,7 +10,7 @@ export default function Privacidad() {
       <p className="mt-3 text-sm text-stone-400">Última actualización: diciembre de 2026. Esta política describe el funcionamiento real y actual de la web.</p>
       <div className="prose-legal mt-6">
         <h2>1. Responsable del tratamiento</h2>
-        <p>Responsable: <P>nombre y apellidos o razón social</P>. NIF/CIF: <P>NIF</P>. Domicilio: <P>domicilio postal</P>. Email de contacto: <P>email de contacto</P>.</p>
+        <p>Responsable: Blanca Herrera Torquemada. NIF: 51733811A. Domicilio: Camino de los Malatones 63, Algete, Madrid. Email de contacto: <a href="mailto:republicadelfutbol2026@gmail.com">republicadelfutbol2026@gmail.com</a>.</p>
         <h2>2. Qué datos tratamos hoy</h2>
         <ul>
           <li><strong>Formulario de contacto:</strong> nombre, email y mensaje que tú escribes. Se guardan en nuestra base de datos (Redis de Upstash, alojada en la UE) y, si el envío por correo está configurado, también se remiten por email a la propietaria de la web mediante Resend, únicamente para leer tu mensaje y responderte.</li>
@@ -45,7 +43,7 @@ export default function Privacidad() {
         </ul>
         <p>No vendemos tus datos personales.</p>
         <h2>6. Tus derechos</h2>
-        <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <P>email de contacto</P>. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es) si consideras que el tratamiento no se ajusta a la normativa.</p>
+        <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:republicadelfutbol2026@gmail.com">republicadelfutbol2026@gmail.com</a>. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es) si consideras que el tratamiento no se ajusta a la normativa.</p>
         <h2>7. Cookies</h2>
         <p>Consulta la <Link href="/cookies">política de cookies</Link> para ver categorías, proveedores y cómo cambiar tu consentimiento.</p>
         <h2>8. Menores</h2>

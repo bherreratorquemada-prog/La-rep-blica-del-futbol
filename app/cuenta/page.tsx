@@ -30,8 +30,8 @@ export default function Cuenta() {
               borra tus comentarios cuando quieras.
             </li>
             <li>
-              <strong className="text-[#f0d98c]">Sin cuenta también vale:</strong> votar, jugar y leer no
-              necesitan registro; tu actividad e insignias siguen viviendo en tu dispositivo.
+              <strong className="text-[#f0d98c]">Para interactuar:</strong> votar e interactuar en la web
+              requiere tu cuenta gratuita con correo y contraseña.
             </li>
           </ul>
         </div>

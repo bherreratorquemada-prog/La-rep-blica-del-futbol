@@ -14,6 +14,8 @@ export default function AccountForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [plan, setPlan] = useState<"gratis"|"oro">("gratis");
+  const [promocionesEmail, setPromocionesEmail] = useState(false);
 
   if (!supabaseConfigured) {
     return (
@@ -79,10 +81,30 @@ export default function AccountForm() {
       const { data, error: err } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: `${window.location.origin}/cuenta` },
+        options: {
+          emailRedirectTo: `${window.location.origin}/cuenta`,
+          data: {
+            plan_elegido: plan,
+            promociones_email: promocionesEmail,
+            promociones_email_fecha: new Date().toISOString(),
+            promociones_email_version: "2026-12-18-v1",
+          },
+        },
       });
       if (err) setError(authErrorEs(err.message));
-      else if (data.session) setNotice("Cuenta creada y sesión iniciada. Bienvenido a la República.");
+      else if (data.session) {
+        // Copia consultable en profiles; el consentimiento ya queda guardado
+        // en los metadatos de Auth aunque esta copia aún no esté migrada.
+        await supabase.from("profiles").upsert({
+          id: data.session.user.id,
+          promociones_email: promocionesEmail,
+          promociones_email_fecha: new Date().toISOString(),
+          promociones_email_version: "2026-12-18-v1",
+          updated_at: new Date().toISOString(),
+        });
+        if(plan==="oro"){window.location.href="/premium";return;}
+        setNotice("Cuenta creada y sesión iniciada. Bienvenido a la República.");
+      }
       else setNotice("Cuenta creada. Te hemos enviado un correo de confirmación: ábrelo y pulsa el enlace para activar tu cuenta, y luego inicia sesión aquí.");
     } else {
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -127,7 +149,7 @@ export default function AccountForm() {
       </div>
       <p className="mt-4 leading-relaxed text-stone-300">
         {mode === "registro"
-          ? "Crea tu cuenta gratuita para sincronizar tu perfil entre dispositivos y comentar en los artículos. Te enviaremos un correo de confirmación."
+          ? "Regístrate con tu correo y una contraseña única para esta web para votar e interactuar. Elige gratis u Oro; te enviaremos confirmación."
           : "Entra con tu correo y contraseña para recuperar tu perfil sincronizado y comentar en los artículos."}
       </p>
       <form onSubmit={submit} className="mt-6 grid gap-4">
@@ -156,6 +178,22 @@ export default function AccountForm() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        {mode === "registro" && <fieldset className="grid gap-2"><legend className="font-semibold">Elige tu plan</legend><label className="rounded-xl border border-[#2a2a30] p-4"><input type="radio" name="plan" checked={plan==="gratis"} onChange={()=>setPlan("gratis")} /> Ciudadano gratis — votar, quiniela y comentar</label><label className="rounded-xl border border-[#d4af37]/60 p-4"><input type="radio" name="plan" checked={plan==="oro"} onChange={()=>setPlan("oro")} /> Ciudadano de Oro 4,99 €/mes — todo lo gratis y ventajas premium (se activa en enero, hoy no se cobra)</label></fieldset>}
+        {mode === "registro" && (
+          <label className="flex items-start gap-2 px-1 text-[11px] leading-snug text-stone-400">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#d4af37]"
+              checked={promocionesEmail}
+              onChange={(e) => setPromocionesEmail(e.target.checked)}
+            />
+            <span>
+              Quiero recibir promociones por correo electrónico (opcional): actualizaciones, novedades y
+              ofertas de La República del Fútbol. Puedes retirar este consentimiento cuando quieras; no es
+              necesario para crear tu cuenta.
+            </span>
+          </label>
+        )}
         {error && <p className="text-red-300" role="alert">{error}</p>}
         {notice && <p className="text-green-400" role="status">{notice}</p>}
         <button type="submit" disabled={busy} className="btn-gold min-h-12 rounded-full px-6 disabled:opacity-60">

@@ -5,7 +5,8 @@ import { recordVote } from "@/lib/activity";
 import { awardPoints } from "@/lib/puntos";
 import { PUNTOS } from "@/lib/juegos";
 import { usePremium } from "@/lib/premium";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, useSession } from "@/lib/supabase";
+import Link from "next/link";
 import PremiumGate from "./PremiumGate";
 import Compartir from "./Compartir";
 
@@ -16,7 +17,7 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const { premium } = usePremium();
+  const { premium } = usePremium(); const {user}=useSession();
   const bloqueada = Boolean(poll.premium && !premium);
 
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
           const votes = result?.tally[o.id] ?? 0;
           const pct = result && result.total > 0 ? Math.round((votes / result.total) * 100) : 0;
           return (
-            <button key={o.id} type="button" disabled={!!voted || sending || bloqueada} onClick={() => vote(o.id)}
+            <button key={o.id} type="button" disabled={!!voted || sending || bloqueada || !user} onClick={() => vote(o.id)}
               className="relative min-h-12 overflow-hidden rounded-xl border border-[#2a2a30] text-left transition enabled:hover:border-[#d4af37]"
               aria-pressed={voted === o.id}>
               {showResults && <span className="absolute inset-y-0 left-0 bg-[#d4af37]/20" style={{ width: `${pct}%` }} aria-hidden="true" />}
@@ -103,7 +104,8 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
                 : `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores. Elige una opción.`
               : "Cargando votación…"}
       </p>
-      {bloqueada && (
+      {!user && <p className="mt-5"><Link href="/cuenta" className="btn-gold inline-flex min-h-12 items-center rounded-full px-6">Regístrate gratis para votar →</Link></p>}
+      {bloqueada && user && (
         <div className="mt-5">
           <PremiumGate
             compacto

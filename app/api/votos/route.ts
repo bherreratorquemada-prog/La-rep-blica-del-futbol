@@ -55,17 +55,10 @@ export async function POST(request: Request) {
   if (!poll || typeof option !== "string" || !poll.options.some((o) => o.id === option)) {
     return NextResponse.json({ error: "Voto no válido." }, { status: 422 });
   }
-  // Votación exclusiva Ciudadano de Oro: el resultado es público, pero
-  // votar exige suscripción activa comprobada en servidor.
-  if (poll.premium) {
-    const { user, premium } = await premiumFromRequest(request);
-    if (!user) {
-      return NextResponse.json(
-        { error: "Inicia sesión con tu cuenta para votar en la votación de Ciudadanos de Oro." },
-        { status: 401 }
-      );
-    }
-    if (!premium) {
+  // Interactuar exige cuenta gratuita con correo y contraseña única.
+  const { user, premium } = await premiumFromRequest(request);
+  if (!user) return NextResponse.json({error:"Regístrate gratis con tu correo para votar."},{status:401});
+  if (poll.premium && !premium) {
       return NextResponse.json(
         {
           error:
@@ -73,7 +66,6 @@ export async function POST(request: Request) {
         },
         { status: 403 }
       );
-    }
   }
   // Anti-doble-voto razonable: cookie httpOnly por votación (el cliente
   // además guarda su voto en localStorage). No es un sistema electoral.

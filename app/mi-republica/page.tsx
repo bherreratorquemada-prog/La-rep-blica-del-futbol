@@ -2,6 +2,7 @@ import SectionHero from "@/components/SectionHero";
 import ProfileCard from "@/components/ProfileCard";
 import TarjetaCiudadano from "@/components/TarjetaCiudadano";
 import Link from "next/link";
+import RetencionDiaria from "@/components/RetencionDiaria";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -14,6 +15,7 @@ export default function MiRepublica() {
   return (
     <>
       <SectionHero kicker="Tu territorio" title="Mi República" lead="Tu perfil de ciudadano futbolístico: alias, equipo favorito e insignias que se desbloquean con tu actividad real en la República. Con cuenta gratuita, tu perfil se sincroniza entre dispositivos." />
+      <RetencionDiaria />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <ProfileCard />
         <TarjetaCiudadano />

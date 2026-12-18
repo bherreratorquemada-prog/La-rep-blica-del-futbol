@@ -332,6 +332,7 @@ export default function Quiniela({
         </button>
         {mensaje && <p className="mt-3 text-[#f0d98c]" role="status">{mensaje}</p>}
         <Compartir
+          destacado
           className="mt-5 border-t border-[#2a2a30] pt-4"
           etiqueta="Reta a alguien"
           texto={

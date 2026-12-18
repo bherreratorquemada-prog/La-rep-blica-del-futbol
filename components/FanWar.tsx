@@ -6,6 +6,7 @@ import TeamBadge from "@/components/TeamBadge";
 import { recordVote } from "@/lib/activity";
 import { awardPoints } from "@/lib/puntos";
 import { PUNTOS } from "@/lib/juegos";
+import Compartir from "./Compartir";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -133,6 +134,13 @@ export default function FanWar() {
               {sending ? "Votando…" : "Votar por mi afición"}
             </button>
           </>
+        )}
+        {voted && teamById(voted) && (
+          <div className="mt-5 rounded-2xl border border-[#d4af37]/40 bg-[#d4af37]/10 p-4">
+            <p className="font-semibold text-white">Tu afición necesita refuerzos. Reta a un amigo en un toque:</p>
+            <Compartir destacado className="mt-3" etiqueta="Retar a mi gente"
+              texto={`Yo ya defiendo a ${teamById(voted)!.name} en la Guerra de Aficiones${result ? ` (${(result.tally[voted] ?? 0).toLocaleString("es-ES")} votos reales)` : ""}. ¿Tu hinchada puede superarnos? Vota por la tuya:`} />
+          </div>
         )}
         {error && <p className="mt-3 text-red-300" role="status">{error}</p>}
       </div>

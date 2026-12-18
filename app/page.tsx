@@ -26,6 +26,12 @@ const sections = [
   { href: "/laboratorio", title: "Laboratorio", desc: "Juegos, trivias y desafíos para demostrar lo que sabes." },
 ];
 
+const juegos = [
+  { href: "/quiniela", title: "Quiniela semanal", desc: "1, X o 2 en los próximos partidos reales de Primera y Segunda. Tres puntos por acierto y clasificación de la jornada." },
+  { href: "/predicciones", title: "Predicciones", desc: "Apuesta puntos virtuales al ganador y a los goles. Si aciertas recibes el doble. Sin dinero real." },
+  { href: "/ranking", title: "Ranking de Ciudadanos", desc: "Vota, comenta y acierta para subir de Ciudadano a Presidente de la República." },
+];
+
 export default async function Home() {
   const { primera, segunda } = await getLeagues();
   const ticker = [primera, segunda].flatMap((l) => (l ? indexTable(l.table) : []));
@@ -75,6 +81,21 @@ export default async function Home() {
               <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold uppercase group-hover:text-[#f0d98c]">{s.title}</h3>
               <p className="mt-2 text-stone-300">{s.desc}</p>
               <span className="mt-4 inline-block font-semibold text-[#f0d98c]">Entrar →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Juegos con puntos */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-labelledby="juegos">
+        <h2 id="juegos" className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase">Juega y suma puntos</h2>
+        <div className="gold-line mt-4 max-w-md" aria-hidden="true" />
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {juegos.map((s) => (
+            <Link key={s.href} href={s.href} className="card group border-[#d4af37]/30 p-6">
+              <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold uppercase group-hover:text-[#f0d98c]">{s.title}</h3>
+              <p className="mt-2 text-stone-300">{s.desc}</p>
+              <span className="mt-4 inline-block font-semibold text-[#f0d98c]">Jugar →</span>
             </Link>
           ))}
         </div>

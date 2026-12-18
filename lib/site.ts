@@ -12,6 +12,9 @@ export const site = {
 export const nav = [
   { href: "/", label: "Inicio" },
   { href: "/parlamento", label: "Parlamento" },
+  { href: "/quiniela", label: "Quiniela" },
+  { href: "/predicciones", label: "Predicciones" },
+  { href: "/ranking", label: "Ranking" },
   { href: "/tribunal-supremo", label: "Tribunal Supremo" },
   { href: "/multiverso", label: "Multiverso" },
   { href: "/bolsa-del-futbol", label: "Bolsa del Fútbol" },

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { teams, teamById } from "@/lib/teams";
 import TeamBadge from "@/components/TeamBadge";
 import { recordVote } from "@/lib/activity";
+import { awardPoints } from "@/lib/puntos";
+import { PUNTOS } from "@/lib/juegos";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -88,6 +90,7 @@ export default function FanWar() {
       setVoted(choice);
       window.localStorage.setItem("lrf-voto-aficiones", choice);
       recordVote("aficiones");
+      void awardPoints("voto-aficiones", PUNTOS.voto);
     } catch {
       setError("No se pudo registrar tu voto. Inténtalo de nuevo.");
     } finally {

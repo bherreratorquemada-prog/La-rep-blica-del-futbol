@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
+import { awardPoints } from "@/lib/puntos";
+import { PUNTOS } from "@/lib/juegos";
 
 type Comment = {
   id: string;
@@ -52,15 +54,16 @@ export default function Comments({ slug }: { slug: string }) {
     }
     setBusy(true);
     setError("");
-    const { error: err } = await supabase.from("comments").insert({
+    const { data: creado, error: err } = await supabase.from("comments").insert({
       article_slug: slug,
       user_id: user.id,
       alias: alias || "Ciudadano de la República",
       body: text,
-    });
+    }).select("id").single();
     setBusy(false);
     if (err) setError("No se pudo publicar el comentario. Inténtalo de nuevo.");
     else {
+      if (creado?.id) void awardPoints(`comentario-${creado.id}`, PUNTOS.comentario);
       setBody("");
       load();
     }

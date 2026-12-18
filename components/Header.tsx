@@ -19,6 +19,13 @@ function AccountLink({ onClick, className }: { onClick?: () => void; className: 
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [masOpen, setMasOpen] = useState(false);
+  // Escritorio: secciones principales visibles y el resto en «Más»,
+  // para que la cabecera no sature. En móvil se listan todas.
+  const principales = nav.filter((i) =>
+    ["/", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/resultados", "/articulos", "/mi-republica"].includes(i.href)
+  );
+  const resto = nav.filter((i) => !principales.some((p) => p.href === i.href));
   return (
     <header className="sticky top-0 z-40 border-b border-[#2a2a30] bg-[#0b0b0d]/92 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -32,12 +39,30 @@ export default function Header() {
           </span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
-          {nav.map((item) => (
+          {principales.map((item) => (
             <Link key={item.href} href={item.href}
               className={`rounded-full px-3 py-2 text-sm font-medium transition hover:text-[#f0d98c] ${pathname === item.href ? "bg-[#d4af37]/15 text-[#f0d98c]" : "text-stone-200"}`}>
               {item.label}
             </Link>
           ))}
+          <div className="relative">
+            <button type="button" onClick={() => setMasOpen(!masOpen)} aria-expanded={masOpen} aria-haspopup="true"
+              className={`min-h-11 rounded-full px-3 py-2 text-sm font-medium transition hover:text-[#f0d98c] ${resto.some((i) => i.href === pathname) ? "bg-[#d4af37]/15 text-[#f0d98c]" : "text-stone-200"}`}>
+              Más ▾
+            </button>
+            {masOpen && (
+              <ul className="absolute right-0 top-full z-50 mt-2 grid min-w-56 gap-1 rounded-2xl border border-[#2a2a30] bg-[#0b0b0d] p-2 shadow-xl" aria-label="Más secciones">
+                {resto.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => setMasOpen(false)}
+                      className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${pathname === item.href ? "bg-[#d4af37]/15 text-[#f0d98c]" : "text-stone-200 hover:text-[#f0d98c]"}`}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <AccountLink className={`rounded-full border border-[#d4af37]/50 px-4 py-2 text-sm font-semibold text-[#f0d98c] transition hover:bg-[#d4af37]/15 ${pathname === "/cuenta" ? "bg-[#d4af37]/15" : ""}`} />
         </nav>
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Abrir o cerrar menú"

@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import type { Poll } from "@/lib/polls";
 import { recordVote } from "@/lib/activity";
+import { awardPoints } from "@/lib/puntos";
+import { PUNTOS } from "@/lib/juegos";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -36,6 +38,7 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
       setVoted(optionId);
       window.localStorage.setItem(`lrf-voto-${poll.id}`, optionId);
       recordVote(poll.id);
+      void awardPoints(`voto-${poll.id}`, PUNTOS.voto);
     } catch {
       setError("No se pudo registrar tu voto. Inténtalo de nuevo.");
     } finally {

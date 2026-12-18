@@ -14,6 +14,7 @@ import ContactForm from "@/components/ContactForm";
 import ParteRepublica from "@/components/ParteRepublica";
 import DueloAficiones from "@/components/DueloAficiones";
 import RetencionDiaria from "@/components/RetencionDiaria";
+import CuentaAtrasOro from "@/components/CuentaAtrasOro";
 
 // Parte de hoy y rotación de artículos: ISR de 5 minutos.
 export const revalidate = 300;
@@ -93,6 +94,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <CuentaAtrasOro />
+
       <RetencionDiaria />
 
       {/* El parte de hoy (datos reales) */}
@@ -139,7 +142,7 @@ export default async function Home() {
       {/* Ciudadano de Oro + votación exclusiva (resultado público) */}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2" aria-labelledby="oro-portada">
         <div className="card border-2 border-[#d4af37] bg-gradient-to-br from-[#d4af37]/15 via-[#141417] to-[#8b1e1e]/20 p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#f0d98c]">◆ Premium · Se activa en enero</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#f0d98c]">◆ Premium · Empieza el 4 de enero</p>
           <h2 id="oro-portada" className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold uppercase">
             Hazte <span className="gold-text">Ciudadano de Oro</span>
           </h2>

@@ -4,6 +4,7 @@ import PremiumCTA from "@/components/PremiumCTA";
 import VoteCard from "@/components/VoteCard";
 import { premiumPoll } from "@/lib/polls";
 import { PREMIUM } from "@/lib/premium";
+import CuentaAtrasOro from "@/components/CuentaAtrasOro";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -62,6 +63,10 @@ export default function PremiumPage() {
           activa en {PREMIUM.activacion}. Apúntate a la lista de espera y te avisamos; sin pago
           ahora y sin compromiso.
         </p>
+
+        <div className="mt-6">
+          <CuentaAtrasOro compacta />
+        </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <article className="card p-6" aria-labelledby="plan-gratis">

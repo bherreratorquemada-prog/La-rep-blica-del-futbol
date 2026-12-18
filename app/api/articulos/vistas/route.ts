@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getArticle } from "@/lib/articles";
-import { addView, getViewCounts, mostReadSlug, sharedStore } from "@/lib/viewsStore";
+import { getArticulosVigentes } from "@/lib/articulosDb";
+import { addView, destacadoSlug, getViewCounts, mostReadSlug, sharedStore } from "@/lib/viewsStore";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +23,9 @@ function rateLimited(ip: string) {
 
 export async function GET() {
   try {
-    const views = await getViewCounts();
-    return NextResponse.json({ views, mostRead: mostReadSlug(views), shared: sharedStore });
+    const vigentes = await getArticulosVigentes();
+    const views = await getViewCounts(vigentes.map((a) => a.slug));
+    return NextResponse.json({ views, mostRead: mostReadSlug(views), destacado: destacadoSlug(views), shared: sharedStore });
   } catch {
     return NextResponse.json({ error: "No se pudieron leer las lecturas." }, { status: 502 });
   }
@@ -43,7 +44,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Formato no válido." }, { status: 400 });
   }
   const { slug } = (body ?? {}) as Record<string, unknown>;
-  if (typeof slug !== "string" || !getArticle(slug)) {
+  const vigentes = await getArticulosVigentes();
+  if (typeof slug !== "string" || !vigentes.some((a) => a.slug === slug)) {
     return NextResponse.json({ error: "Artículo no encontrado." }, { status: 422 });
   }
   try {

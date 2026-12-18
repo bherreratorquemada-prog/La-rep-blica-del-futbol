@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { esArticuloAnticipado, getArticle } from "@/lib/articles";
+import { esArticuloAnticipado } from "@/lib/articles";
+import { getArticuloVigente } from "@/lib/articulosDb";
 import { premiumFromRequest } from "@/lib/supabaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 // activa comprobada en servidor. Así el texto no viaja en el HTML público.
 export async function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("slug") ?? "";
-  const article = getArticle(slug);
+  const article = await getArticuloVigente(slug);
   if (!article) {
     return NextResponse.json({ error: "Artículo no encontrado." }, { status: 404 });
   }

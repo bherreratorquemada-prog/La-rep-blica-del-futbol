@@ -6,10 +6,14 @@ import AdSlot from "@/components/AdSlot";
 import ArticleCard from "@/components/ArticleCard";
 import CategoryChips from "@/components/CategoryChips";
 import { articlesByCategory, getCategory, usedCategories } from "@/lib/articles";
+import { getArticulosVigentes } from "@/lib/articulosDb";
+
+export const revalidate = 300;
+export const dynamicParams = true;
 import { site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return usedCategories().map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return usedCategories(await getArticulosVigentes()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -43,14 +47,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Categoria({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const category = getCategory(slug);
-  const list = category ? articlesByCategory(category.slug) : [];
+  const vigentes = await getArticulosVigentes();
+  const list = category ? articlesByCategory(category.slug, vigentes) : [];
   if (!category || list.length === 0) notFound();
 
   return (
     <>
       <SectionHero kicker="Artículos por categoría" title={category.label} lead={category.description} />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6" aria-labelledby="lista-categoria">
-        <CategoryChips active={category.slug} />
+        <CategoryChips active={category.slug} articles={vigentes} />
         <h2 id="lista-categoria" className="sr-only">
           Artículos de {category.label}
         </h2>

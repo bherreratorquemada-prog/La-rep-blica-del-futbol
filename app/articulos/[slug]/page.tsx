@@ -4,17 +4,21 @@ import { notFound } from "next/navigation";
 import AdSlot from "@/components/AdSlot";
 import ArticleTracker from "@/components/ArticleTracker";
 import Comments from "@/components/Comments";
-import { articles, categoryOf, esArticuloAnticipado, getArticle, readingMinutes, relatedArticles, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
+import { categoryOf, esArticuloAnticipado, fechaArticulo, readingMinutes, relatedArticles, ARTICLE_AUTHOR } from "@/lib/articles";
+import { getArticulosVigentes } from "@/lib/articulosDb";
+
+export const revalidate = 300;
+export const dynamicParams = true;
 import CuerpoArticuloAnticipado from "@/components/CuerpoArticuloAnticipado";
 import { site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }));
+export async function generateStaticParams() {
+  return (await getArticulosVigentes()).map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = (await getArticulosVigentes()).find((a) => a.slug === slug);
   if (!article) return {};
   const path = `/articulos/${article.slug}`;
   return {
@@ -43,12 +47,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Articulo({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const vigentes = await getArticulosVigentes();
+  const article = vigentes.find((a) => a.slug === slug);
   if (!article) notFound();
 
   const category = categoryOf(article);
   const anticipado = esArticuloAnticipado(article);
-  const related = relatedArticles(article);
+  const related = relatedArticles(article, 3, vigentes);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -75,7 +80,7 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
         </p>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-bold leading-tight sm:text-5xl">{article.title}</h1>
         <p className="mt-5 text-sm text-stone-400">
-          {ARTICLE_AUTHOR} · <time dateTime={article.publishedAt}>{ARTICLE_DATE_LABEL}</time> · {readingMinutes(article)} min de lectura
+          {ARTICLE_AUTHOR} · <time dateTime={article.publishedAt}>{fechaArticulo(article)}</time> · {readingMinutes(article)} min de lectura
         </p>
         <div className="gold-line mt-8 max-w-md" aria-hidden="true" />
         {anticipado && article.premiumHasta ? (

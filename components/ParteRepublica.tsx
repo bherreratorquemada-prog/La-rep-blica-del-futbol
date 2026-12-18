@@ -4,7 +4,7 @@
 // dato se omite: nunca se inventan cifras.
 import Link from "next/link";
 import TeamBadge from "@/components/TeamBadge";
-import { articles, getArticle } from "@/lib/articles";
+import { articles as articulosEstaticos, type Article } from "@/lib/articles";
 import { getLeagues, type LeagueData, type Match } from "@/lib/football";
 import { allPolls, featuredPoll, type Poll } from "@/lib/polls";
 import { getTally } from "@/lib/voteStore";
@@ -87,18 +87,18 @@ function PartidoDestacado({ liga, partido }: { liga: LeagueData; partido: Match 
   );
 }
 
-export default async function ParteRepublica() {
+export default async function ParteRepublica({ articles = articulosEstaticos }: { articles?: Article[] }) {
   const [{ primera, segunda }, renida, lecturas] = await Promise.all([
     getLeagues().catch(() => ({ primera: null, segunda: null })),
     votacionMasRenida().catch(() => null),
-    getViewCounts().catch(() => null),
+    getViewCounts(articles.map((a) => a.slug)).catch(() => null),
   ]);
 
   const hoy = fechaHoyFmt.format(new Date());
   const partidoPrimera = proximoPartido(primera);
   const partidoSegunda = proximoPartido(segunda);
   const slugMasLeido = lecturas ? mostReadSlug(lecturas) : null;
-  const articulo = (slugMasLeido ? getArticle(slugMasLeido) : undefined) ??
+  const articulo = (slugMasLeido ? articles.find((a) => a.slug === slugMasLeido) : undefined) ??
     [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))[0];
   const esMasLeido = Boolean(slugMasLeido && articulo?.slug === slugMasLeido);
 

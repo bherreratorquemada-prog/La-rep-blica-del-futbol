@@ -7,15 +7,16 @@ import { featuredPoll, premiumPoll } from "@/lib/polls";
 import VerdictSummary from "@/components/VerdictSummary";
 import { getLeagues } from "@/lib/football";
 import TeamBadge from "@/components/TeamBadge";
-import { articles, categoryOf, readingMinutes } from "@/lib/articles";
+import { categoryOf, readingMinutes } from "@/lib/articles";
+import { getArticulosVigentes } from "@/lib/articulosDb";
 import { pageMeta } from "@/lib/site";
 import ContactForm from "@/components/ContactForm";
 import ParteRepublica from "@/components/ParteRepublica";
 import DueloAficiones from "@/components/DueloAficiones";
 import RetencionDiaria from "@/components/RetencionDiaria";
 
-// El parte de hoy se regenera cada media hora con datos reales.
-export const revalidate = 1800;
+// Parte de hoy y rotación de artículos: ISR de 5 minutos.
+export const revalidate = 300;
 
 export const metadata = pageMeta(
   "Inicio: votaciones, polémicas y aficiones del fútbol español",
@@ -39,7 +40,7 @@ const juegos = [
 ];
 
 export default async function Home() {
-  const { primera, segunda } = await getLeagues();
+  const [{ primera, segunda }, articles] = await Promise.all([getLeagues(), getArticulosVigentes()]);
   const ticker = [primera, segunda].flatMap((l) => (l ? indexTable(l.table) : []));
   return (
     <>
@@ -95,7 +96,7 @@ export default async function Home() {
       <RetencionDiaria />
 
       {/* El parte de hoy (datos reales) */}
-      <ParteRepublica />
+      <ParteRepublica articles={articles} />
 
       {/* Secciones */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-labelledby="secciones">

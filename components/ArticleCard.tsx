@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryOf, esArticuloAnticipado, readingMinutes, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL, type Article } from "@/lib/articles";
+import { categoryOf, esArticuloAnticipado, fechaArticulo, readingMinutes, ARTICLE_AUTHOR, type Article } from "@/lib/articles";
 
 export default function ArticleCard({
   article,
@@ -37,7 +37,7 @@ export default function ArticleCard({
       </h3>
       <p className="mt-3 flex-1 leading-relaxed text-stone-300">{article.description}</p>
       <p className="mt-4 text-sm text-stone-400">
-        {ARTICLE_AUTHOR} · <time dateTime={article.publishedAt}>{ARTICLE_DATE_LABEL}</time>
+        {ARTICLE_AUTHOR} · <time dateTime={article.publishedAt}>{fechaArticulo(article)}</time>
       </p>
       <Link href={`/articulos/${article.slug}`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">
         Leer el artículo →

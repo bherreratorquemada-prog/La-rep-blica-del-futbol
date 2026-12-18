@@ -2,7 +2,9 @@ import SectionHero from "@/components/SectionHero";
 import AdSlot from "@/components/AdSlot";
 import ArticleBrowser from "@/components/ArticleBrowser";
 import CategoryChips from "@/components/CategoryChips";
-import { articles } from "@/lib/articles";
+import { getArticulosVigentes } from "@/lib/articulosDb";
+
+export const revalidate = 300;
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -11,7 +13,8 @@ export const metadata = pageMeta(
   "/articulos"
 );
 
-export default function Articulos() {
+export default async function Articulos() {
+  const articles = await getArticulosVigentes();
   return (
     <>
       <SectionHero
@@ -21,7 +24,7 @@ export default function Articulos() {
       />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6" aria-labelledby="lista-articulos">
         <h2 id="lista-articulos" className="sr-only">Buscar y explorar artículos</h2>
-        <CategoryChips active={null} />
+        <CategoryChips active={null} articles={articles} />
         <div className="mt-8">
           <ArticleBrowser articles={articles} />
         </div>

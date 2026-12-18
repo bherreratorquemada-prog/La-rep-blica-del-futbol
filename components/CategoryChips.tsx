@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { usedCategories } from "@/lib/articles";
+import { usedCategories, type Article } from "@/lib/articles";
 
 // Navegación por categorías editoriales. `active` es el slug de la
 // categoría actual, o null en el índice general (/articulos).
-export default function CategoryChips({ active }: { active: string | null }) {
+export default function CategoryChips({ active, articles }: { active: string | null; articles?: Article[] }) {
   const chip = (isActive: boolean) =>
     `inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
       isActive
@@ -18,7 +18,7 @@ export default function CategoryChips({ active }: { active: string | null }) {
             Todas
           </Link>
         </li>
-        {usedCategories().map((c) => (
+        {usedCategories(articles).map((c) => (
           <li key={c.slug}>
             <Link
               href={`/articulos/categoria/${c.slug}`}

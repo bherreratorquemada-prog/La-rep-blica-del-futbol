@@ -13,8 +13,9 @@ const memory = new Map<string, number>();
 
 export type ViewCounts = Record<string, number>;
 
-export async function getViewCounts(): Promise<ViewCounts> {
-  const counts: ViewCounts = Object.fromEntries(articles.map((a) => [a.slug, 0]));
+export async function getViewCounts(slugs?: string[]): Promise<ViewCounts> {
+  const lista = slugs?.length ? slugs : articles.map((a) => a.slug);
+  const counts: ViewCounts = Object.fromEntries(lista.map((slug) => [slug, 0]));
   if (sharedStore) {
     const [flat] = await redis([["HGETALL", KEY]]);
     if (Array.isArray(flat)) {
@@ -50,4 +51,22 @@ export function mostReadSlug(counts: ViewCounts): string | null {
     }
   }
   return best;
+}
+
+/**
+ * Artículo que merece quedarse 4 h más en la rotación, o null.
+ * Regla de Blanca: solo si uno destaca claramente como el más leído.
+ * Si hay empate en cabeza, o la ventaja es pequeña, cambian todos.
+ * «Destaca claramente» = al menos 10 lecturas en el ciclo, al menos
+ * 5 más que el segundo y al menos un 50 % más que el segundo.
+ */
+export function destacadoSlug(counts: ViewCounts): string | null {
+  const ordenados = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!ordenados.length) return null;
+  const [slug, top] = ordenados[0];
+  const segundo = ordenados[1]?.[1] ?? 0;
+  if (top < 10) return null;
+  if (top - segundo < 5) return null;
+  if (top < segundo * 1.5) return null;
+  return slug;
 }

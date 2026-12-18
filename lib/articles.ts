@@ -509,12 +509,22 @@ const VISIBLE_SLUGS = [
   "que-es-el-fuera-de-juego-explicado-facil",
   "el-playoff-de-ascenso-a-primera",
 ];
+export const MAX_ARTICULOS_VISIBLES = 8;
 export const articles: Article[] = VISIBLE_SLUGS.map(
   (slug) => allArticles.find((a) => a.slug === slug)!,
-).filter(Boolean);
+).filter(Boolean).slice(0, MAX_ARTICULOS_VISIBLES);
+/** Los 8 estáticos: fallback si Supabase no responde o aún no hay rotación. */
+export const articulosEstaticos = articles;
 
-export function getArticle(slug: string): Article | undefined {
-  return articles.find((a) => a.slug === slug);
+export function getArticle(slug: string, lista: Article[] = articles): Article | undefined {
+  return lista.find((a) => a.slug === slug);
+}
+
+/** Fecha de publicación en español, p. ej. «18 de diciembre de 2026». */
+export function fechaArticulo(article: Article): string {
+  const d = new Date(article.publishedAt);
+  if (Number.isNaN(d.getTime())) return ARTICLE_DATE_LABEL;
+  return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" }).format(d);
 }
 
 export function readingMinutes(article: Article): number {
@@ -537,19 +547,21 @@ export function categoryOf(article: Article): Category {
 }
 
 /** Categorías con al menos un artículo, en el orden de la taxonomía. */
-export function usedCategories(): (Category & { count: number })[] {
-  return categories
-    .map((c) => ({ ...c, count: articles.filter((a) => a.category === c.slug).length }))
-    .filter((c) => c.count > 0);
+export function usedCategories(lista: Article[] = articles): (Category & { count: number })[] {
+  const conocidas = categories.map((c) => ({ ...c, count: lista.filter((a) => a.category === c.slug).length }));
+  const extra = [...new Set(lista.map((a) => a.category))]
+    .filter((slug) => !categories.some((c) => c.slug === slug))
+    .map((slug) => ({ slug, label: slug, description: "", count: lista.filter((a) => a.category === slug).length }));
+  return [...conocidas, ...extra].filter((c) => c.count > 0);
 }
 
-export function articlesByCategory(slug: string): Article[] {
-  return articles.filter((a) => a.category === slug);
+export function articlesByCategory(slug: string, lista: Article[] = articles): Article[] {
+  return lista.filter((a) => a.category === slug);
 }
 
 /** Relacionados: primero los de la misma categoría, después el resto. */
-export function relatedArticles(article: Article, limit = 3): Article[] {
-  const others = articles.filter((a) => a.slug !== article.slug);
+export function relatedArticles(article: Article, limit = 3, lista: Article[] = articles): Article[] {
+  const others = lista.filter((a) => a.slug !== article.slug);
   return [
     ...others.filter((a) => a.category === article.category),
     ...others.filter((a) => a.category !== article.category),

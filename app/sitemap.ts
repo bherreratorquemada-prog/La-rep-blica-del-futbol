@@ -1,9 +1,13 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
-import { articles, usedCategories } from "@/lib/articles";
+import { usedCategories } from "@/lib/articles";
+import { getArticulosVigentes } from "@/lib/articulosDb";
+
+export const revalidate = 300;
 import { camaraAlta } from "@/lib/camaraAlta";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const articles = await getArticulosVigentes();
   const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/camara-alta", "/premium", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
   const main = paths.map((p) => ({
     url: `${site.url}${p}`,
@@ -14,10 +18,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const articleEntries = articles.map((a) => ({
     url: `${site.url}/articulos/${a.slug}`,
     lastModified: new Date(a.publishedAt),
-    changeFrequency: "monthly" as const,
+    changeFrequency: "daily" as const,
     priority: 0.7,
   }));
-  const categoryEntries = usedCategories().map((c) => ({
+  const categoryEntries = usedCategories(articles).map((c) => ({
     url: `${site.url}/articulos/categoria/${c.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,

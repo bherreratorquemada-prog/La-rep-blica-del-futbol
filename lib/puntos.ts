@@ -82,9 +82,30 @@ export type ResultadoSync = "local" | "sincronizado" | "preparacion" | "error";
 
 /**
  * Suma puntos por una acción real, una sola vez por clave.
- * Devuelve dónde quedó registrado para poder avisar con honestidad.
+ * Ciudadanos de Oro (suscripción activa en public.suscripciones) suman el
+ * DOBLE en todo. Devuelve dónde quedó registrado para avisar con honestidad.
  */
-export async function awardPoints(claveAccion: string, puntos: number): Promise<ResultadoSync> {
+export async function awardPoints(claveAccion: string, puntosBase: number): Promise<ResultadoSync> {
+  const supabasePrevio = getSupabase();
+  let multiplicador = 1;
+  if (supabasePrevio) {
+    const { data: sesionPrevia } = await supabasePrevio.auth.getSession();
+    const usuario = sesionPrevia.session?.user;
+    if (usuario) {
+      const { data: sub } = await supabasePrevio
+        .from("suscripciones")
+        .select("estado, periodo_fin")
+        .eq("user_id", usuario.id)
+        .maybeSingle();
+      if (
+        sub?.estado === "activa" &&
+        (!sub.periodo_fin || new Date(sub.periodo_fin).getTime() > Date.now())
+      ) {
+        multiplicador = 2;
+      }
+    }
+  }
+  const puntos = puntosBase * multiplicador;
   const estado = getEstadoJuego();
   const yaLocal = estado.acciones.includes(claveAccion);
   if (!yaLocal) {

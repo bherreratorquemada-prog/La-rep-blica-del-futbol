@@ -4,6 +4,13 @@
 
 export type Signo = "1" | "X" | "2";
 
+export type EstadisticaEquipo = {
+  posicion: number;
+  puntos: number;
+  /** Forma reciente de la fuente (p. ej. "VVEDE" o similar), tal cual. */
+  forma: string;
+};
+
 export type PartidoJuego = {
   /** Clave estable por equipos: la fuente cambia el id entre fixture y resultado. */
   clave: string;
@@ -13,6 +20,9 @@ export type PartidoJuego = {
   visitante: string;
   escudoLocal: string;
   escudoVisitante: string;
+  /** Estadísticas reales de la clasificación (ventaja Ciudadano de Oro). */
+  statsLocal?: EstadisticaEquipo;
+  statsVisitante?: EstadisticaEquipo;
 };
 
 export type ResultadoJuego = {
@@ -102,7 +112,9 @@ export function aciertosQuiniela(
 export type PreguntaPrediccion = {
   clave: string; // pregunta_key
   partido: PartidoJuego;
-  tipo: "ganador" | "goles";
+  tipo: "ganador" | "goles" | "ambos" | "goles3";
+  /** Pregunta exclusiva Ciudadano de Oro: acierto = triple de lo apostado. */
+  premium?: boolean;
   texto: string;
   opciones: { id: string; etiqueta: string }[];
 };
@@ -149,6 +161,43 @@ export function resolverPrediccion(
   if (pregunta.tipo === "ganador") {
     return signoDeResultado(r.golesLocal, r.golesVisitante) === eleccion;
   }
-  const masDeDos = r.golesLocal + r.golesVisitante > 2;
-  return eleccion === "si" ? masDeDos : !masDeDos;
+  if (pregunta.tipo === "ambos") {
+    const ambos = r.golesLocal > 0 && r.golesVisitante > 0;
+    return eleccion === "si" ? ambos : !ambos;
+  }
+  const umbral = pregunta.tipo === "goles3" ? 3 : 2;
+  const mas = r.golesLocal + r.golesVisitante > umbral;
+  return eleccion === "si" ? mas : !mas;
+}
+
+/**
+ * Preguntas exclusivas de Ciudadano de Oro, resolubles con el marcador real:
+ * «¿marcarán ambos equipos?» y «¿habrá más de 3 goles?». Premio mayor:
+ * si aciertas recibes el TRIPLE de lo apostado (ver Predicciones).
+ */
+export function preguntasPremiumDe(partidos: PartidoJuego[]): PreguntaPrediccion[] {
+  return partidos.flatMap((p) => [
+    {
+      clave: `oro-ambos|${p.clave}`,
+      partido: p,
+      tipo: "ambos" as const,
+      premium: true,
+      texto: `¿Marcarán ambos equipos en el ${p.local} – ${p.visitante}?`,
+      opciones: [
+        { id: "si", etiqueta: "Sí, marcan los dos" },
+        { id: "no", etiqueta: "No, uno se queda a cero" },
+      ],
+    },
+    {
+      clave: `oro-goles3|${p.clave}`,
+      partido: p,
+      tipo: "goles3" as const,
+      premium: true,
+      texto: `¿Habrá más de 3 goles en el ${p.local} – ${p.visitante}?`,
+      opciones: [
+        { id: "si", etiqueta: "Sí, fiesta de goles" },
+        { id: "no", etiqueta: "No, partido cerrado" },
+      ],
+    },
+  ]);
 }

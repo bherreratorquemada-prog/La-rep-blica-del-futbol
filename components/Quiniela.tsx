@@ -16,6 +16,8 @@ import {
 import { awardPoints, esTablaInexistente, getEstadoJuego, saveEstadoJuego } from "@/lib/puntos";
 import { getProfile } from "@/lib/activity";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
+import { usePremium } from "@/lib/premium";
+import PremiumGate from "./PremiumGate";
 
 const fechaFmt = new Intl.DateTimeFormat("es-ES", {
   weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
@@ -32,6 +34,7 @@ export default function Quiniela({
   resultados: ResultadoJuego[];
 }) {
   const { user, alias } = useSession();
+  const { premium } = usePremium();
   const jornada = useMemo(() => jornadaKeyDe(partidos), [partidos]);
   const [picks, setPicks] = useState<Picks>({});
   const [guardada, setGuardada] = useState(false);
@@ -40,6 +43,9 @@ export default function Quiniela({
   const [clasificacion, setClasificacion] = useState<FilaClasificacion[] | null>(null);
   const [general, setGeneral] = useState<FilaClasificacion[] | null>(null);
   const [cargandoClasificacion, setCargandoClasificacion] = useState(false);
+  // Comodín Oro: un cambio de pronóstico tras guardar la quiniela.
+  const [comodinUsado, setComodinUsado] = useState(false);
+  const [picksGuardados, setPicksGuardados] = useState<Picks>({});
 
   const resultadoPorClave = useMemo(
     () => new Map(resultados.map((r) => [r.clave, r])),
@@ -99,8 +105,12 @@ export default function Quiniela({
     const local = getEstadoJuego().quinielas[jornada];
     if (local) {
       setPicks(local);
+      setPicksGuardados(local);
       setGuardada(true);
     }
+    try {
+      setComodinUsado(window.localStorage.getItem(`lrf-comodin-${jornada}`) === "1");
+    } catch { /* sin almacenamiento */ }
   }, [jornada]);
 
   useEffect(() => {
@@ -119,6 +129,7 @@ export default function Quiniela({
         if (error && esTablaInexistente(error)) setPreparacion(true);
         if (data?.picks) {
           setPicks(data.picks as Picks);
+          setPicksGuardados(data.picks as Picks);
           setGuardada(true);
         }
       });
@@ -140,10 +151,26 @@ export default function Quiniela({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guardada, jornada]);
 
+  const cambiosTrasGuardar = guardada
+    ? partidos.filter((p) => picks[p.clave] !== picksGuardados[p.clave]).length
+    : 0;
+  const puedeGuardar =
+    completos &&
+    (!guardada || cambiosTrasGuardar === 0 || (premium && !comodinUsado && cambiosTrasGuardar === 1));
+
   async function guardar() {
+    if (guardada && cambiosTrasGuardar > 0) {
+      // Solo el comodín Oro permite cambiar un pronóstico ya guardado.
+      if (!premium || comodinUsado || cambiosTrasGuardar !== 1) return;
+      try {
+        window.localStorage.setItem(`lrf-comodin-${jornada}`, "1");
+      } catch { /* sin almacenamiento */ }
+      setComodinUsado(true);
+    }
     const estado = getEstadoJuego();
     saveEstadoJuego({ ...estado, quinielas: { ...estado.quinielas, [jornada]: picks } });
     setGuardada(true);
+    setPicksGuardados(picks);
 
     let aviso = "Quiniela guardada en este navegador.";
     const supabase = getSupabase();
@@ -188,12 +215,24 @@ export default function Quiniela({
             ? "Tu quiniela se guarda en tu cuenta y entra en la clasificación."
             : <>Sin cuenta se guarda en este navegador. <Link href="/cuenta" className="font-semibold text-[#f0d98c]">Crea tu cuenta gratuita</Link> para entrar en la clasificación.</>}</li>
         </ul>
+        <li>
+          {premium
+            ? <>Como <strong className="text-[#f0d98c]">Ciudadano de Oro</strong> ves la posición, los puntos y la forma real de cada equipo en cada partido, sumas puntos dobles y tienes un <strong className="text-white">comodín</strong> para cambiar un pronóstico tras guardar.</>
+            : <>Los <Link href="/premium" className="font-semibold text-[#f0d98c]">Ciudadanos de Oro</Link> ven estadísticas reales de cada partido, suman puntos dobles y tienen un comodín para cambiar un pronóstico.</>}
+        </li>
         {preparacion && (
           <p className="mt-4 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 px-4 py-3 text-stone-200" role="status">
             La clasificación compartida está en preparación: tu quiniela se guarda en este navegador y tus aciertos se calculan igual con los resultados reales.
           </p>
         )}
       </div>
+
+      {!premium && (
+        <PremiumGate
+          titulo="Estadísticas y comodín en tu quiniela"
+          descripcion="Posición, puntos y forma real de cada equipo antes de pronosticar, puntos de ciudadano dobles y un comodín para cambiar un pronóstico tras guardar. Solo para Ciudadanos de Oro."
+        />
+      )}
 
       {ligas.map((liga) => (
         <section key={liga} aria-label={`Partidos de ${liga}`}>
@@ -231,8 +270,9 @@ export default function Quiniela({
                           type="button"
                           aria-pressed={picks[p.clave] === s}
                           aria-label={s === "1" ? `Gana ${p.local}` : s === "X" ? "Empate" : `Gana ${p.visitante}`}
+                          disabled={guardada && (!premium || comodinUsado)}
                           onClick={() => { setPicks((prev) => ({ ...prev, [p.clave]: s })); setMensaje(""); }}
-                          className={`min-h-11 min-w-11 rounded-xl border px-4 font-[family-name:var(--font-display)] text-lg font-bold transition ${
+                          className={`min-h-11 min-w-11 rounded-xl border px-4 font-[family-name:var(--font-display)] text-lg font-bold transition disabled:cursor-not-allowed disabled:opacity-70 ${
                             picks[p.clave] === s
                               ? "border-[#d4af37] bg-[#d4af37] text-black"
                               : "border-[#2a2a30] text-stone-200 hover:border-[#d4af37]"
@@ -243,6 +283,17 @@ export default function Quiniela({
                       ))}
                     </div>
                   </div>
+                  {premium && (p.statsLocal || p.statsVisitante) && (
+                    <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-300">
+                      <span className="font-bold uppercase tracking-wider text-[#f0d98c]">◆ Oro</span>
+                      {p.statsLocal && (
+                        <span>{p.local}: {p.statsLocal.posicion}.º · {p.statsLocal.puntos} pts{p.statsLocal.forma ? ` · forma ${p.statsLocal.forma}` : ""}</span>
+                      )}
+                      {p.statsVisitante && (
+                        <span>{p.visitante}: {p.statsVisitante.posicion}.º · {p.statsVisitante.puntos} pts{p.statsVisitante.forma ? ` · forma ${p.statsVisitante.forma}` : ""}</span>
+                      )}
+                    </p>
+                  )}
                 </li>
               );
             })}
@@ -259,14 +310,24 @@ export default function Quiniela({
             : completos
               ? "Quiniela completa. Guárdala para que cuente."
               : `Te faltan ${partidos.length - Object.keys(picks).length} pronósticos por elegir.`}
+          {guardada && premium && !comodinUsado && cambiosTrasGuardar === 0 &&
+            " Tienes tu comodín Oro disponible: puedes cambiar un pronóstico y volver a guardar."}
+          {guardada && premium && cambiosTrasGuardar > 1 &&
+            " El comodín solo permite cambiar un pronóstico: deshaz los demás cambios."}
+          {guardada && !premium &&
+            " Tu quiniela ya está guardada; cambiar un pronóstico es el comodín de los Ciudadanos de Oro."}
         </p>
         <button
           type="button"
-          disabled={!completos}
+          disabled={!puedeGuardar}
           onClick={guardar}
           className="btn-gold mt-4 min-h-12 rounded-full px-8 text-lg disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {guardada ? "Actualizar mi quiniela" : "Guardar mi quiniela"}
+          {guardada
+            ? cambiosTrasGuardar === 1 && premium && !comodinUsado
+              ? "Usar mi comodín Oro"
+              : "Quiniela guardada"
+            : "Guardar mi quiniela"}
         </button>
         {mensaje && <p className="mt-3 text-[#f0d98c]" role="status">{mensaje}</p>}
         {!user && supabaseConfigured && (

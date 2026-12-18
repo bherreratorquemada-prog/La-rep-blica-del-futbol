@@ -24,6 +24,8 @@ export const nav = [
   { href: "/calendario", label: "Calendario" },
   { href: "/tarjeta", label: "Tarjeta de ciudadano" },
   { href: "/articulos", label: "Artículos" },
+  { href: "/camara-alta", label: "Cámara Alta" },
+  { href: "/premium", label: "◆ Ciudadano de Oro" },
   { href: "/mi-republica", label: "Mi República" },
   { href: "/contacto", label: "Contacto" },
 ] as const;

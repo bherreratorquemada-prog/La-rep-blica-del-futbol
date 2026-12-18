@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import AdSlot from "@/components/AdSlot";
 import ArticleTracker from "@/components/ArticleTracker";
 import Comments from "@/components/Comments";
-import { articles, categoryOf, getArticle, readingMinutes, relatedArticles, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
+import { articles, categoryOf, esArticuloAnticipado, getArticle, readingMinutes, relatedArticles, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL } from "@/lib/articles";
+import CuerpoArticuloAnticipado from "@/components/CuerpoArticuloAnticipado";
 import { site } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -46,6 +47,7 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
   if (!article) notFound();
 
   const category = categoryOf(article);
+  const anticipado = esArticuloAnticipado(article);
   const related = relatedArticles(article);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -76,15 +78,21 @@ export default async function Articulo({ params }: { params: Promise<{ slug: str
           {ARTICLE_AUTHOR} · <time dateTime={article.publishedAt}>{ARTICLE_DATE_LABEL}</time> · {readingMinutes(article)} min de lectura
         </p>
         <div className="gold-line mt-8 max-w-md" aria-hidden="true" />
-        <p className="mt-8 text-lg leading-relaxed text-stone-200">{article.intro}</p>
-        {article.sections.map((s) => (
-          <section key={s.heading} className="mt-10">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold uppercase leading-snug">{s.heading}</h2>
-            {s.paragraphs.map((p, i) => (
-              <p key={i} className="mt-4 leading-relaxed text-stone-300">{p}</p>
+        {anticipado && article.premiumHasta ? (
+          <CuerpoArticuloAnticipado slug={article.slug} apertura={article.premiumHasta} />
+        ) : (
+          <>
+            <p className="mt-8 text-lg leading-relaxed text-stone-200">{article.intro}</p>
+            {article.sections.map((s) => (
+              <section key={s.heading} className="mt-10">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold uppercase leading-snug">{s.heading}</h2>
+                {s.paragraphs.map((p, i) => (
+                  <p key={i} className="mt-4 leading-relaxed text-stone-300">{p}</p>
+                ))}
+              </section>
             ))}
-          </section>
-        ))}
+          </>
+        )}
         <div className="card mt-12 p-6">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold uppercase">Sigue el debate en la República</h2>
           <p className="mt-2 leading-relaxed text-stone-300">

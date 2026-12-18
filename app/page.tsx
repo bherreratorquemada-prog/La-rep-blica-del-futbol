@@ -3,7 +3,7 @@ import VoteCard from "@/components/VoteCard";
 import AdSlot from "@/components/AdSlot";
 import { FanRankingMini } from "@/components/FanWar";
 import { indexTable } from "@/lib/indice";
-import { featuredPoll } from "@/lib/polls";
+import { featuredPoll, premiumPoll } from "@/lib/polls";
 import VerdictSummary from "@/components/VerdictSummary";
 import { getLeagues } from "@/lib/football";
 import TeamBadge from "@/components/TeamBadge";
@@ -115,6 +115,27 @@ export default async function Home() {
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2">
         <VoteCard poll={featuredPoll} />
         <VerdictSummary />
+      </section>
+
+      {/* Ciudadano de Oro + votación exclusiva (resultado público) */}
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2" aria-labelledby="oro-portada">
+        <div className="card border-2 border-[#d4af37] bg-gradient-to-br from-[#d4af37]/15 via-[#141417] to-[#8b1e1e]/20 p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#f0d98c]">◆ Premium · Se activa en enero</p>
+          <h2 id="oro-portada" className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold uppercase">
+            Hazte <span className="gold-text">Ciudadano de Oro</span>
+          </h2>
+          <p className="mt-3 leading-relaxed text-stone-200">
+            Puntos dobles en todo, Cámara Alta exclusiva, artículos 12 horas antes, sin anuncios,
+            liga privada y tarjeta dorada. Por 4,99 €/mes, sin permanencia.
+          </p>
+          <Link href="/premium" className="btn-gold mt-5 inline-flex min-h-12 items-center rounded-full px-7 text-lg">
+            Quiero ser de Oro →
+          </Link>
+          <p className="mt-3 text-sm text-stone-400">
+            Ahora no se cobra nada: apúntate a la lista de espera y entra el primer día.
+          </p>
+        </div>
+        <VoteCard poll={premiumPoll} kicker="◆ Votación exclusiva Ciudadano de Oro" />
       </section>
 
       {/* Duelo en directo + calendario y tarjeta */}

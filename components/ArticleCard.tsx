@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryOf, readingMinutes, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL, type Article } from "@/lib/articles";
+import { categoryOf, esArticuloAnticipado, readingMinutes, ARTICLE_AUTHOR, ARTICLE_DATE_LABEL, type Article } from "@/lib/articles";
 
 export default function ArticleCard({
   article,
@@ -21,6 +21,11 @@ export default function ArticleCard({
           {category.label}
         </Link>
         <span className="text-stone-400">· {readingMinutes(article)} min de lectura</span>
+        {esArticuloAnticipado(article) && (
+          <span className="rounded-full border border-[#d4af37] bg-[#d4af37]/15 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-[#f0d98c]">
+            ◆ Anticipado Oro
+          </span>
+        )}
         {mostRead && typeof views === "number" && views > 0 && (
           <span className="rounded-full bg-[#f0d98c] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-stone-900">
             El más leído · {views} {views === 1 ? "lectura" : "lecturas"}

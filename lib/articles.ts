@@ -37,6 +37,14 @@ export interface Article {
   sectionHref: string;
   sectionLabel: string;
   publishedAt: string; // ISO
+  /**
+   * Acceso anticipado Ciudadano de Oro (rotación editorial de enero):
+   * visibleDesde = cuándo lo ven los premium; premiumHasta = cuándo pasa a
+   * ser público para todo el mundo (12 h después). Sin estos campos, el
+   * artículo es público como siempre: los actuales no se esconden.
+   */
+  visibleDesde?: string; // ISO
+  premiumHasta?: string; // ISO
   intro: string;
   sections: ArticleSection[];
 }
@@ -432,4 +440,23 @@ export function relatedArticles(article: Article, limit = 3): Article[] {
     ...others.filter((a) => a.category === article.category),
     ...others.filter((a) => a.category !== article.category),
   ].slice(0, limit);
+}
+
+/** ¿El artículo está ahora en su ventana anticipada solo para premium? */
+export function esArticuloAnticipado(article: Article, ahora = new Date()): boolean {
+  if (!article.premiumHasta) return false;
+  const hasta = new Date(article.premiumHasta).getTime();
+  if (Number.isNaN(hasta) || ahora.getTime() >= hasta) return false;
+  if (article.visibleDesde) {
+    const desde = new Date(article.visibleDesde).getTime();
+    if (!Number.isNaN(desde) && ahora.getTime() < desde) return false;
+  }
+  return true;
+}
+
+/** Fecha/hora en que un artículo anticipado se abre a todo el mundo. */
+export function aperturaPublica(article: Article): Date | null {
+  if (!article.premiumHasta) return null;
+  const d = new Date(article.premiumHasta);
+  return Number.isNaN(d.getTime()) ? null : d;
 }

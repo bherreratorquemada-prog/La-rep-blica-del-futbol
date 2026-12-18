@@ -24,7 +24,7 @@ export default function Cookies() {
         </p>
         <p>También puedes borrar las cookies desde los ajustes de tu navegador. Ten en cuenta que, si rechazas las publicitarias, seguirás viendo la web igual; simplemente no se cargarán anuncios basados en cookies.</p>
         <h2>Proveedores</h2>
-        <p>Supabase (sesión de cuenta, necesaria), Vercel (Web Analytics) y Google (Analytics y AdSense) actúan como proveedores externos cuando esos servicios están activos y, en su caso, consentidos. Su tratamiento se rige también por las políticas de cada proveedor.</p>
+        <p>Supabase (sesión de cuenta, necesaria), Stripe (pago seguro de la suscripción Ciudadano de Oro cuando se active, en su propia página de pago), Vercel (Web Analytics) y Google (Analytics y AdSense) actúan como proveedores externos cuando esos servicios están activos y, en su caso, consentidos. Su tratamiento se rige también por las políticas de cada proveedor.</p>
       </div>
     </section>
   );

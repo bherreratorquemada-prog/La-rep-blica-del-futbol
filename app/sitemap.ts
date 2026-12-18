@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
 import { articles, usedCategories } from "@/lib/articles";
+import { camaraAlta } from "@/lib/camaraAlta";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
+  const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/camara-alta", "/premium", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
   const main = paths.map((p) => ({
     url: `${site.url}${p}`,
     lastModified: new Date(),
@@ -22,5 +23,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
-  return [...main, ...categoryEntries, ...articleEntries];
+  const camaraEntries = camaraAlta.map((pieza) => ({
+    url: `${site.url}/camara-alta/${pieza.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+  return [...main, ...categoryEntries, ...articleEntries, ...camaraEntries];
 }

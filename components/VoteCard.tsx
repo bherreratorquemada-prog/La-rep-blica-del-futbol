@@ -4,6 +4,9 @@ import type { Poll } from "@/lib/polls";
 import { recordVote } from "@/lib/activity";
 import { awardPoints } from "@/lib/puntos";
 import { PUNTOS } from "@/lib/juegos";
+import { usePremium } from "@/lib/premium";
+import { getSupabase } from "@/lib/supabase";
+import PremiumGate from "./PremiumGate";
 
 type Result = { tally: Record<string, number>; total: number; shared: boolean };
 
@@ -12,6 +15,8 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const { premium } = usePremium();
+  const bloqueada = Boolean(poll.premium && !premium);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(`lrf-voto-${poll.id}`);
@@ -27,26 +32,42 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
     setSending(true);
     setError(null);
     try {
+      const supabase = getSupabase();
+      const { data: sesion } = supabase
+        ? await supabase.auth.getSession()
+        : { data: { session: null } };
+      const token = sesion.session?.access_token;
       const r = await fetch("/api/votos", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ poll: poll.id, option: optionId }),
       });
-      if (!r.ok) throw new Error();
+      if (!r.ok) {
+        const d = (await r.json().catch(() => ({}))) as { error?: string };
+        throw new Error(d.error ?? "");
+      }
       const d = await r.json();
       setResult({ tally: d.tally, total: d.total, shared: d.shared });
       setVoted(optionId);
       window.localStorage.setItem(`lrf-voto-${poll.id}`, optionId);
       recordVote(poll.id);
       void awardPoints(`voto-${poll.id}`, PUNTOS.voto);
-    } catch {
-      setError("No se pudo registrar tu voto. Inténtalo de nuevo.");
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "No se pudo registrar tu voto. Inténtalo de nuevo."
+      );
     } finally {
       setSending(false);
     }
   }
 
-  const showResults = Boolean(voted && result);
+  // En la votación de Oro el resultado real se ve siempre; votar es premium.
+  const showResults = Boolean(result && (voted || poll.premium));
   return (
     <div className="card p-6">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">{kicker}</p>
@@ -56,7 +77,7 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
           const votes = result?.tally[o.id] ?? 0;
           const pct = result && result.total > 0 ? Math.round((votes / result.total) * 100) : 0;
           return (
-            <button key={o.id} type="button" disabled={!!voted || sending} onClick={() => vote(o.id)}
+            <button key={o.id} type="button" disabled={!!voted || sending || bloqueada} onClick={() => vote(o.id)}
               className="relative min-h-12 overflow-hidden rounded-xl border border-[#2a2a30] text-left transition enabled:hover:border-[#d4af37]"
               aria-pressed={voted === o.id}>
               {showResults && <span className="absolute inset-y-0 left-0 bg-[#d4af37]/20" style={{ width: `${pct}%` }} aria-hidden="true" />}
@@ -76,9 +97,20 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
               ? `Voto registrado. ${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores${result.shared ? "" : " en esta sesión del servidor (recuento aún no permanente)"}.`
               : "Voto registrado. Cargando resultados…"
             : result
-              ? `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores. Elige una opción.`
+              ? bloqueada
+                ? `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de Ciudadanos de Oro. El resultado es público; votar es exclusivo de la suscripción.`
+                : `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores. Elige una opción.`
               : "Cargando votación…"}
       </p>
+      {bloqueada && (
+        <div className="mt-5">
+          <PremiumGate
+            compacto
+            titulo="Vota en la gran decisión de Oro"
+            descripcion="Las votaciones exclusivas deciden el rumbo de la República y su resultado se publica en portada. Solo votan los Ciudadanos de Oro."
+          />
+        </div>
+      )}
     </div>
   );
 }

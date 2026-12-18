@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { allPolls, findPoll } from "@/lib/polls";
 import { addVote, getTally, sharedStore } from "@/lib/voteStore";
+import { premiumFromRequest } from "@/lib/supabaseAdmin";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,26 @@ export async function POST(request: Request) {
   const poll = findPoll(pollId);
   if (!poll || typeof option !== "string" || !poll.options.some((o) => o.id === option)) {
     return NextResponse.json({ error: "Voto no válido." }, { status: 422 });
+  }
+  // Votación exclusiva Ciudadano de Oro: el resultado es público, pero
+  // votar exige suscripción activa comprobada en servidor.
+  if (poll.premium) {
+    const { user, premium } = await premiumFromRequest(request);
+    if (!user) {
+      return NextResponse.json(
+        { error: "Inicia sesión con tu cuenta para votar en la votación de Ciudadanos de Oro." },
+        { status: 401 }
+      );
+    }
+    if (!premium) {
+      return NextResponse.json(
+        {
+          error:
+            "Esta votación es exclusiva de Ciudadanos de Oro. La suscripción se activa en enero de 2027.",
+        },
+        { status: 403 }
+      );
+    }
   }
   // Anti-doble-voto razonable: cookie httpOnly por votación (el cliente
   // además guarda su voto en localStorage). No es un sistema electoral.

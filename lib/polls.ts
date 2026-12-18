@@ -4,7 +4,7 @@
 import { teams } from "./teams";
 
 export type PollOption = { id: string; label: string };
-export type Poll = { id: string; question: string; options: PollOption[] };
+export type Poll = { id: string; question: string; options: PollOption[]; premium?: boolean };
 
 export const featuredPoll: Poll = {
   id: "poll-derbi",
@@ -133,9 +133,24 @@ export const fanPoll: Poll = {
   options: teams.map((t) => ({ id: t.id, label: t.name })),
 };
 
+// Votación exclusiva de Ciudadanos de Oro: todo el mundo ve el resultado
+// real en portada, pero solo quien tiene suscripción activa puede votar
+// (comprobado en servidor en /api/votos). Empieza en cero, como las demás.
+export const premiumPoll: Poll = {
+  id: "oro-gran-decision",
+  premium: true,
+  question: "Ciudadanos de Oro: ¿qué debería cambiar primero en el fútbol español?",
+  options: [
+    { id: "arbitraje", label: "Arbitraje transparente: audios del VAR en directo" },
+    { id: "calendario", label: "Calendario con menos partidos y más descanso" },
+    { id: "cantera", label: "Más cantera: mínimo de canteranos en cada once" },
+    { id: "precios", label: "Entradas a precios populares en todos los estadios" },
+  ],
+};
+
 export const allPolls: Poll[] = [
   featuredPoll, ...polls.slice(1), tribunalCase, ...tribunalCases,
-  ...multiversePolls, fanPoll,
+  ...multiversePolls, fanPoll, premiumPoll,
 ];
 
 export function findPoll(id: unknown): Poll | undefined {

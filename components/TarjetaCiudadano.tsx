@@ -13,6 +13,8 @@ import { getSupabase, useSession } from "@/lib/supabase";
 import { teamById } from "@/lib/teams";
 import { monogram } from "@/lib/football";
 import { site } from "@/lib/site";
+import { usePremium } from "@/lib/premium";
+import PremiumGate from "./PremiumGate";
 
 type DatosTarjeta = {
   alias: string;
@@ -21,6 +23,7 @@ type DatosTarjeta = {
   escudo: string;
   puntos: number;
   insignias: string[];
+  oro?: boolean;
 };
 
 const W = 1080;
@@ -61,10 +64,19 @@ async function dibujar(canvas: HTMLCanvasElement, d: DatosTarjeta) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   // Fondo carbón con resplandores oro y rojo oscuro.
-  ctx.fillStyle = "#0b0b0d";
+  // Variante Ciudadano de Oro: degradado dorado protagonista.
+  if (d.oro) {
+    const fondo = ctx.createLinearGradient(0, 0, W, H);
+    fondo.addColorStop(0, "#2a2107");
+    fondo.addColorStop(0.45, "#141005");
+    fondo.addColorStop(1, "#3a2c08");
+    ctx.fillStyle = fondo;
+  } else {
+    ctx.fillStyle = "#0b0b0d";
+  }
   ctx.fillRect(0, 0, W, H);
   const oro = ctx.createRadialGradient(W / 2, 300, 60, W / 2, 300, 760);
-  oro.addColorStop(0, "rgba(212,175,55,0.28)");
+  oro.addColorStop(0, d.oro ? "rgba(240,217,140,0.5)" : "rgba(212,175,55,0.28)");
   oro.addColorStop(1, "rgba(212,175,55,0)");
   ctx.fillStyle = oro;
   ctx.fillRect(0, 0, W, H);
@@ -89,7 +101,7 @@ async function dibujar(canvas: HTMLCanvasElement, d: DatosTarjeta) {
   ctx.fillText("LA REPÚBLICA DEL FÚTBOL", W / 2, 150);
   ctx.fillStyle = "#a8a29e";
   ctx.font = "600 30px Inter, system-ui, sans-serif";
-  ctx.fillText("C A R N É   D E   C I U D A D A N O", W / 2, 202);
+  ctx.fillText(d.oro ? "◆  C I U D A D A N O   D E   O R O  ◆" : "C A R N É   D E   C I U D A D A N O", W / 2, 202);
 
   // Escudo o monograma en círculo.
   const cx = W / 2;
@@ -178,6 +190,8 @@ async function dibujar(canvas: HTMLCanvasElement, d: DatosTarjeta) {
 
 export default function TarjetaCiudadano() {
   const { user } = useSession();
+  const { premium } = usePremium();
+  const [dorada, setDorada] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [datos, setDatos] = useState<DatosTarjeta | null>(null);
   const [mensaje, setMensaje] = useState("");
@@ -215,9 +229,10 @@ export default function TarjetaCiudadano() {
       equipoDivision,
       escudo,
       puntos,
-      insignias: badges(perfil, actividad).filter((b) => b.earned).map((b) => b.name),
+      insignias: badges(perfil, actividad, premium).filter((b) => b.earned).map((b) => b.name),
+      oro: premium && dorada,
     });
-  }, [user]);
+  }, [user, premium, dorada]);
 
   useEffect(() => {
     void cargar();
@@ -261,7 +276,7 @@ export default function TarjetaCiudadano() {
   }
 
   async function compartir() {
-    const texto = `Soy ciudadano de La República del Fútbol${datos?.equipoNombre ? ` y defiendo al ${datos.equipoNombre}` : ""}. EL FÚTBOL PERTENECE A QUIENES LO SIENTEN · ${site.url}`;
+    const texto = `Soy ${datos?.oro ? "Ciudadano de Oro" : "ciudadano"} de La República del Fútbol${datos?.equipoNombre ? ` y defiendo al ${datos.equipoNombre}` : ""}. EL FÚTBOL PERTENECE A QUIENES LO SIENTEN · ${site.url}`;
     const b = await blob();
     const archivo = b ? new File([b], "tarjeta-ciudadano-republica-del-futbol.png", { type: "image/png" }) : null;
     if (archivo && navigator.canShare?.({ files: [archivo] })) {
@@ -323,6 +338,27 @@ export default function TarjetaCiudadano() {
           Compartir
         </button>
       </div>
+      {premium ? (
+        <div className="mt-5 flex flex-wrap items-center gap-3" role="group" aria-label="Estilo de tarjeta">
+          <span className="text-sm font-semibold text-[#f0d98c]">◆ Tu tarjeta exclusiva:</span>
+          <button type="button" aria-pressed={dorada} onClick={() => setDorada(true)}
+            className={`min-h-11 rounded-full border px-5 font-semibold ${dorada ? "border-[#d4af37] bg-[#d4af37] text-black" : "border-[#2a2a30] text-stone-200"}`}>
+            Dorada Oro
+          </button>
+          <button type="button" aria-pressed={!dorada} onClick={() => setDorada(false)}
+            className={`min-h-11 rounded-full border px-5 font-semibold ${!dorada ? "border-[#d4af37] bg-[#d4af37] text-black" : "border-[#2a2a30] text-stone-200"}`}>
+            Clásica
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5">
+          <PremiumGate
+            compacto
+            titulo="Tarjeta dorada exclusiva"
+            descripcion="La versión Ciudadano de Oro de tu carné, con degradado dorado e insignias exclusivas, para compartir donde quieras."
+          />
+        </div>
+      )}
       {mensaje && <p className="mt-3 text-sm text-green-400" role="status">{mensaje}</p>}
     </article>
   );

@@ -6,6 +6,9 @@ import { NIVELES, PUNTOS, nivelDe } from "@/lib/juegos";
 import { esTablaInexistente, getEstadoJuego } from "@/lib/puntos";
 import { getActivity, getProfile } from "@/lib/activity";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
+import { premiumUserIds, usePremium } from "@/lib/premium";
+import InsigniaOro from "./InsigniaOro";
+import PremiumGate from "./PremiumGate";
 
 type Fila = {
   userId: string;
@@ -13,6 +16,7 @@ type Fila = {
   puntos: number;
   equipo: string;
   esMia: boolean;
+  oro: boolean;
 };
 
 const VALORES: { accion: string; puntos: number }[] = [
@@ -26,6 +30,7 @@ const VALORES: { accion: string; puntos: number }[] = [
 
 export default function Ranking() {
   const { user } = useSession();
+  const { premium } = usePremium();
   const [filas, setFilas] = useState<Fila[] | null>(null);
   const [preparacion, setPreparacion] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
@@ -75,6 +80,7 @@ export default function Ranking() {
             .map((p) => [p.id, p.equipo_favorito as string])
         );
       }
+      const oro = await premiumUserIds(base.map((f) => f.user_id));
       if (!alive) return;
       setFilas(base.map((f) => ({
         userId: f.user_id,
@@ -82,6 +88,7 @@ export default function Ranking() {
         puntos: f.puntos,
         equipo: equipos.get(f.user_id) ?? "",
         esMia: Boolean(user && f.user_id === user.id),
+        oro: oro.has(f.user_id),
       })));
 
       if (user) {
@@ -116,6 +123,8 @@ export default function Ranking() {
           </ul>
           <p className="mt-4 text-sm leading-relaxed text-stone-400">
             Puntos de juego sin valor monetario: no se pueden comprar, vender ni canjear por dinero ni premios.
+            Los <Link href="/premium" className="font-semibold text-[#f0d98c]">Ciudadanos de Oro</Link> suman
+            el <strong className="text-[#f0d98c]">doble</strong> en todas las acciones.
           </p>
         </section>
 
@@ -186,7 +195,9 @@ export default function Ranking() {
                   <strong className="gold-text font-[family-name:var(--font-display)] text-xl">{i + 1}</strong>
                   {f.equipo && <TeamBadge name={f.equipo} size={28} />}
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">{f.alias}{f.esMia ? " (tú)" : ""}</span>
+                    <span className={`flex flex-wrap items-center gap-2 truncate font-medium ${f.oro ? "gold-text" : ""}`}>
+                      {f.alias}{f.esMia ? " (tú)" : ""}{f.oro && <InsigniaOro />}
+                    </span>
                     <span className="block text-sm text-stone-400">
                       {nivelDe(f.puntos)}{f.equipo ? ` · ${f.equipo}` : ""}
                     </span>
@@ -196,6 +207,42 @@ export default function Ranking() {
               </li>
             ))}
           </ol>
+        )}
+      </section>
+
+      <section className="card border-[#d4af37]/50 p-6" aria-labelledby="liga-oro">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">◆ Liga privada</p>
+        <h2 id="liga-oro" className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold uppercase">
+          Liga de Ciudadanos de Oro
+        </h2>
+        {premium ? (
+          filas && filas.some((f) => f.oro) ? (
+            <ol className="mt-5 grid gap-2">
+              {filas.filter((f) => f.oro).map((f, i) => (
+                <li key={f.userId} className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${f.esMia ? "border-[#d4af37] bg-[#d4af37]/10" : "border-[#2a2a30]"}`}>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <strong className="gold-text font-[family-name:var(--font-display)] text-xl">{i + 1}</strong>
+                    {f.equipo && <TeamBadge name={f.equipo} size={28} />}
+                    <span className="gold-text flex flex-wrap items-center gap-2 truncate font-medium">
+                      {f.alias}{f.esMia ? " (tú)" : ""}<InsigniaOro />
+                    </span>
+                  </span>
+                  <strong className="text-[#f0d98c]">{f.puntos.toLocaleString("es-ES")} pts</strong>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-4 text-stone-300" role="status">
+              Aún no hay Ciudadanos de Oro con puntos en la liga. Suma los primeros y encabeza la tabla dorada.
+            </p>
+          )
+        ) : (
+          <div className="mt-4">
+            <PremiumGate
+              titulo="Compite solo contra los de Oro"
+              descripcion="La liga privada enfrenta únicamente a Ciudadanos de Oro, con puntos dobles en cada acción. El ranking general sigue siendo para todo el mundo."
+            />
+          </div>
         )}
       </section>
     </div>

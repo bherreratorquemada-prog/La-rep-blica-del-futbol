@@ -8,9 +8,12 @@ import {
 import { teams, teamById } from "@/lib/teams";
 import TeamBadge from "@/components/TeamBadge";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
+import { usePremium } from "@/lib/premium";
+import InsigniaOro from "./InsigniaOro";
 
 export default function ProfileCard() {
   const { user } = useSession();
+  const { premium } = usePremium();
   const [profile, setProfile] = useState<Profile>({ alias: "", equipo: "" });
   const [activity, setActivity] = useState<Activity | null>(null);
   const [saved, setSaved] = useState(false);
@@ -47,7 +50,7 @@ export default function ProfileCard() {
   }, [user]);
 
   const input = "mt-1 w-full rounded-xl border border-[#2a2a30] bg-[#0b0b0d] px-4 py-3 text-white placeholder:text-stone-500";
-  const myBadges = activity ? badges(profile, activity) : [];
+  const myBadges = activity ? badges(profile, activity, premium) : [];
   const earned = myBadges.filter((b) => b.earned).length;
   const team = profile.equipo ? teamById(profile.equipo) : undefined;
 
@@ -74,13 +77,15 @@ export default function ProfileCard() {
 
   return (
     <div className="grid gap-6">
-      <article className="card p-6">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">Tu perfil</p>
+      <article className={`card p-6 ${premium ? "border-2 border-[#d4af37] shadow-[0_0_40px_rgba(212,175,55,0.25)]" : ""}`}>
+        <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">
+          Tu perfil {premium && <InsigniaOro />}
+        </p>
         <h2 className="mt-2 flex items-center gap-3 font-[family-name:var(--font-display)] text-3xl font-semibold">
           {team && (
             <TeamBadge name={team.name} badge={team.badge} size={44} />
           )}
-          {profile.alias || "Ciudadano de la República"}
+          <span className={premium ? "gold-text" : ""}>{profile.alias || "Ciudadano de la República"}</span>
         </h2>
         <p className="mt-2 text-stone-300">
           {team ? <>Afición: <strong className="text-[#f0d98c]">{team.name}</strong> ({team.division} División)</> : "Elige tu equipo favorito y haz tuya la República."}

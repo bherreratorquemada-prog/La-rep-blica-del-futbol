@@ -4,6 +4,8 @@ import Link from "next/link";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
 import { awardPoints } from "@/lib/puntos";
 import { PUNTOS } from "@/lib/juegos";
+import { premiumUserIds } from "@/lib/premium";
+import InsigniaOro from "./InsigniaOro";
 
 type Comment = {
   id: string;
@@ -25,6 +27,7 @@ export default function Comments({ slug }: { slug: string }) {
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [oro, setOro] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
@@ -36,7 +39,12 @@ export default function Comments({ slug }: { slug: string }) {
       .order("created_at", { ascending: true })
       .limit(200);
     if (err) setLoadError(true);
-    else setComments((data as Comment[]) ?? []);
+    else {
+      const lista = (data as Comment[]) ?? [];
+      setComments(lista);
+      // Insignia dorada: qué autores son Ciudadanos de Oro (vista pública).
+      void premiumUserIds(lista.map((c) => c.user_id)).then(setOro);
+    }
   }, [slug]);
 
   useEffect(() => { load(); }, [load]);
@@ -94,7 +102,10 @@ export default function Comments({ slug }: { slug: string }) {
           {comments.map((c) => (
             <li key={c.id} className="card p-5">
               <p className="flex flex-wrap items-baseline gap-x-3">
-                <strong className="text-[#f0d98c]">{c.alias || "Ciudadano de la República"}</strong>
+                <strong className={oro.has(c.user_id) ? "gold-text" : "text-[#f0d98c]"}>
+                  {c.alias || "Ciudadano de la República"}
+                </strong>
+                {oro.has(c.user_id) && <InsigniaOro />}
                 <time dateTime={c.created_at} className="text-sm text-stone-400">
                   {dateFmt.format(new Date(c.created_at))}
                 </time>

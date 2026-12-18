@@ -91,7 +91,7 @@ export function clearLocalData() {
 
 export type Badge = { id: string; name: string; desc: string; earned: boolean };
 
-export function badges(profile: Profile, a: Activity): Badge[] {
+export function badges(profile: Profile, a: Activity, premium = false): Badge[] {
   return [
     { id: "ciudadano", name: "Ciudadano de la República", desc: "Completa tu alias y tu equipo favorito.", earned: Boolean(profile.alias && profile.equipo) },
     { id: "primer-voto", name: "Primera voz", desc: "Emite tu primer voto en la República.", earned: a.votos.length >= 1 },
@@ -102,5 +102,9 @@ export function badges(profile: Profile, a: Activity): Badge[] {
     { id: "jugador", name: "Jugador de la República", desc: "Juega a penaltis o a adivina el equipo en el Laboratorio.", earned: a.juegos >= 1 },
     { id: "lector", name: "Lector de la República", desc: "Lee tu primer artículo de la redacción.", earned: a.articulos.length >= 1 },
     { id: "bibliofilo", name: "Bibliofilo futbolero", desc: "Lee cinco artículos de la redacción.", earned: a.articulos.length >= 5 },
+    // Insignias exclusivas Ciudadano de Oro: solo con suscripción activa.
+    { id: "oro", name: "Ciudadano de Oro", desc: "Exclusiva premium: suscripción Ciudadano de Oro activa.", earned: premium },
+    { id: "camara-alta", name: "Cámara Alta", desc: "Exclusiva premium: acceso a los análisis de la Cámara Alta.", earned: premium },
+    { id: "liga-oro", name: "Liga de Oro", desc: "Exclusiva premium: compite en la liga privada de Ciudadanos de Oro.", earned: premium },
   ];
 }

@@ -4,7 +4,9 @@ import Link from "next/link";
 import TeamBadge from "./TeamBadge";
 import {
   PUNTOS,
+  jornadaKeyDe,
   preguntasDe,
+  preguntasPremiumDe,
   resolverPrediccion,
   type PartidoJuego,
   type ResultadoJuego,
@@ -19,6 +21,8 @@ import {
 } from "@/lib/puntos";
 import { getProfile } from "@/lib/activity";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
+import { RECARGA_SEMANAL_PREMIUM, usePremium } from "@/lib/premium";
+import PremiumGate from "./PremiumGate";
 
 const fechaFmt = new Intl.DateTimeFormat("es-ES", {
   weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
@@ -34,7 +38,13 @@ export default function Predicciones({
   resultados: ResultadoJuego[];
 }) {
   const { user, alias } = useSession();
-  const preguntas = useMemo(() => preguntasDe(partidos), [partidos]);
+  const { premium } = usePremium();
+  const preguntasBase = useMemo(() => preguntasDe(partidos), [partidos]);
+  const preguntasOro = useMemo(() => preguntasPremiumDe(partidos.slice(0, 5)), [partidos]);
+  const preguntas = useMemo(
+    () => (premium ? [...preguntasBase, ...preguntasOro] : preguntasBase),
+    [premium, preguntasBase, preguntasOro]
+  );
   const [saldo, setSaldo] = useState<number | null>(null);
   const [apuestas, setApuestas] = useState<Record<string, ApuestaLocal>>({});
   const [seleccion, setSeleccion] = useState<Record<string, string>>({});
@@ -52,7 +62,8 @@ export default function Predicciones({
 
   useEffect(() => {
     if (saldo === null || resolviendo.current) return;
-    const pendientes = preguntas.filter(
+    const todas = [...preguntasBase, ...preguntasOro];
+    const pendientes = todas.filter(
       (q) => apuestas[q.clave] && !apuestas[q.clave].resuelta
     );
     if (pendientes.length === 0) return;
@@ -70,8 +81,9 @@ export default function Predicciones({
       const acierto = resolverPrediccion(q, apuesta.eleccion, resultados);
       if (acierto === null) continue;
       // Acierto: recibes el doble de lo apostado (la apuesta ya se descontó
-      // al hacerla, así que el neto es +apuesta). Fallo: pierdes lo apostado.
-      if (acierto) nuevoSaldo += apuesta.apuesta * 2;
+      // al hacerla, así que el neto es +apuesta). En preguntas Oro, el
+      // TRIPLE. Fallo: pierdes lo apostado.
+      if (acierto) nuevoSaldo += apuesta.apuesta * (q.premium ? 3 : 2);
       nuevas[q.clave] = { ...apuesta, resuelta: true, acierto };
       cambios = true;
       resueltas.push({ clave: q.clave, acierto, apuesta: apuesta.apuesta });
@@ -103,7 +115,28 @@ export default function Predicciones({
       );
     }
     resolviendo.current = false;
-  }, [apuestas, preguntas, resultados, saldo, user]);
+  }, [apuestas, preguntasBase, preguntasOro, resultados, saldo, user]);
+
+  // Recarga semanal Oro: +500 puntos de saldo una vez por semana ISO.
+  useEffect(() => {
+    if (!premium || saldo === null) return;
+    const semana = jornadaKeyDe(partidos);
+    const clave = `lrf-recarga-oro-${semana}`;
+    try {
+      if (window.localStorage.getItem(clave) === "1") return;
+      window.localStorage.setItem(clave, "1");
+    } catch {
+      return;
+    }
+    const estado = getEstadoJuego();
+    const nuevoSaldo = estado.saldo + RECARGA_SEMANAL_PREMIUM;
+    saveEstadoJuego({ ...estado, saldo: nuevoSaldo });
+    setSaldo(nuevoSaldo);
+    void syncSaldo(nuevoSaldo);
+    setMensaje(
+      `Recarga Oro de la semana: +${RECARGA_SEMANAL_PREMIUM} puntos de saldo por ser Ciudadano de Oro.`
+    );
+  }, [premium, saldo, partidos]);
 
   // Si hay sesión y la tabla existe, trae las predicciones guardadas en la cuenta.
   useEffect(() => {
@@ -163,7 +196,8 @@ export default function Predicciones({
     setSaldo(nuevoSaldo);
     setApuestas(nuevas);
 
-    let aviso = `Predicción guardada: ${puntos} puntos en juego. Si aciertas recibes ${puntos * 2}; si fallas, los pierdes.`;
+    const esOro = clave.startsWith("oro-");
+    let aviso = `Predicción guardada: ${puntos} puntos en juego. Si aciertas recibes ${puntos * (esOro ? 3 : 2)}; si fallas, los pierdes.`;
     const supabase = getSupabase();
     if (supabase && user) {
       const { error } = await supabase.from("predicciones").insert({
@@ -205,6 +239,11 @@ export default function Predicciones({
           <li>Empiezas con 1.000 puntos virtuales. Apuesta 10, 25, 50 o 100 en cada pregunta sobre partidos reales próximos.</li>
           <li>Si aciertas, recibes <strong className="text-white">el doble de lo apostado</strong>; si fallas, pierdes lo apostado. La resolución usa los resultados reales cuando se juegan los partidos.</li>
           <li>Además, predecir suma {PUNTOS.prediccion} puntos de ciudadano y acertar, {PUNTOS.aciertoPrediccion}, en el <Link href="/ranking" className="text-[#f0d98c] underline">Ranking de Ciudadanos</Link>.</li>
+          <li>
+            {premium
+              ? <>Como <strong className="text-[#f0d98c]">Ciudadano de Oro</strong> recibes +{RECARGA_SEMANAL_PREMIUM} puntos de saldo cada semana, preguntas exclusivas con premio triple y puntos de ciudadano dobles.</>
+              : <>Los <Link href="/premium" className="font-semibold text-[#f0d98c]">Ciudadanos de Oro</Link> reciben recarga semanal de saldo, preguntas exclusivas con premio triple y puntos dobles.</>}
+          </li>
           <li><strong className="text-white">Sin dinero real:</strong> son puntos de juego, no se pueden comprar ni canjear por dinero ni premios. Esto no es una casa de apuestas.</li>
           <li>{user
             ? "Tus predicciones se guardan en tu cuenta."
@@ -236,6 +275,11 @@ export default function Predicciones({
                 <TeamBadge name={q.partido.local} badge={q.partido.escudoLocal} size={28} />
                 <TeamBadge name={q.partido.visitante} badge={q.partido.escudoVisitante} size={28} />
                 <strong className="text-lg">{q.texto}</strong>
+                {q.premium && (
+                  <span className="rounded-full border border-[#d4af37] bg-[#d4af37]/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#f0d98c]">
+                    ◆ Oro · premio triple
+                  </span>
+                )}
               </p>
 
               {apuesta ? (
@@ -247,7 +291,7 @@ export default function Predicciones({
                   · {apuesta.apuesta} puntos en juego ·{" "}
                   {apuesta.resuelta
                     ? apuesta.acierto
-                      ? `¡Acertada! Has recibido ${apuesta.apuesta * 2} puntos.`
+                      ? `¡Acertada! Has recibido ${apuesta.apuesta * (q.premium ? 3 : 2)} puntos.`
                       : "Fallada. Has perdido lo apostado."
                     : "Pendiente del resultado real."}
                 </p>
@@ -299,6 +343,24 @@ export default function Predicciones({
           );
         })}
       </ul>
+
+      {!premium && (
+        <section aria-label="Preguntas exclusivas Ciudadano de Oro" className="grid gap-4">
+          <PremiumGate
+            titulo="Preguntas Oro con premio triple"
+            descripcion={`¿Marcarán ambos equipos? ¿Habrá más de 3 goles? Preguntas exclusivas donde acertar paga el triple de lo apostado, más recarga semanal de ${RECARGA_SEMANAL_PREMIUM} puntos de saldo y puntos de ciudadano dobles.`}
+          />
+          <ul className="grid gap-2" aria-label="Preguntas Oro de esta jornada">
+            {preguntasOro.map((q) => (
+              <li key={q.clave} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#d4af37]/40 px-4 py-3 text-stone-300">
+                <span aria-hidden="true">🔒</span>
+                <span>{q.texto}</span>
+                <span className="text-sm font-semibold text-[#f0d98c]">Premio triple</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {!user && supabaseConfigured && (
         <p className="text-stone-400">

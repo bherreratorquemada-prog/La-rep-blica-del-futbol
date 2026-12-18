@@ -10,8 +10,17 @@ export type DatosJuego = {
   hayDatos: boolean;
 };
 
+const normalizar = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
 function deLiga(liga: LeagueData | null): { partidos: PartidoJuego[]; resultados: ResultadoJuego[] } {
   if (!liga) return { partidos: [], resultados: [] };
+  const stats = new Map(
+    liga.table.map((t) => [
+      normalizar(t.team),
+      { posicion: t.rank, puntos: t.points, forma: t.form ?? "" },
+    ])
+  );
   return {
     partidos: liga.next.map((m) => ({
       clave: clavePartido(m.home, m.away),
@@ -21,6 +30,8 @@ function deLiga(liga: LeagueData | null): { partidos: PartidoJuego[]; resultados
       visitante: m.away,
       escudoLocal: m.homeBadge,
       escudoVisitante: m.awayBadge,
+      statsLocal: stats.get(normalizar(m.home)),
+      statsVisitante: stats.get(normalizar(m.away)),
     })),
     resultados: liga.last
       .filter((m) => m.homeScore !== null && m.awayScore !== null)

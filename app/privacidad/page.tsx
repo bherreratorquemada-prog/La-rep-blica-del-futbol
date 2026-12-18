@@ -15,7 +15,7 @@ export default function Privacidad() {
         <p>Responsable: <P>nombre y apellidos o razón social</P>. NIF/CIF: <P>NIF</P>. Domicilio: <P>domicilio postal</P>. Email de contacto: <P>email de contacto</P>.</p>
         <h2>2. Qué datos tratamos hoy</h2>
         <ul>
-          <li><strong>Formulario de contacto:</strong> nombre, email y mensaje que tú escribes. Se guardan en nuestra base de datos (Redis de Upstash, alojada en la UE) únicamente para leer tu mensaje y responderte.</li>
+          <li><strong>Formulario de contacto:</strong> nombre, email y mensaje que tú escribes. Se guardan en nuestra base de datos (Redis de Upstash, alojada en la UE) y, si el envío por correo está configurado, también se remiten por email a la propietaria de la web mediante Resend, únicamente para leer tu mensaje y responderte.</li>
           <li><strong>Votaciones:</strong> al votar guardamos el recuento agregado (sin identificarte) en nuestra base de datos y una cookie técnica en tu navegador para evitar votos duplicados en la misma votación. No se asocia a ninguna cuenta.</li>
           <li><strong>Contador de lecturas de artículos:</strong> al abrir un artículo sumamos 1 a un total agregado y anónimo por artículo en nuestra base de datos, para saber cuál es el más leído. No se usan cookies nuevas ni se te identifica; en tu navegador solo queda una marca de sesión para no contar dos veces la misma lectura.</li>
           <li><strong>Perfil e insignias de Mi República:</strong> tu alias, tu equipo favorito y tu actividad (votos emitidos, récord de trivia, artículos leídos) se guardan solo en el almacenamiento local de tu navegador. No salen de tu dispositivo y puedes borrarlos cuando quieras desde la propia página.</li>
@@ -33,10 +33,12 @@ export default function Privacidad() {
         <p>Los mensajes de contacto se conservan solo el tiempo necesario para responder y atender posibles reclamaciones, y después se eliminan. Los recuentos de votos son agregados anónimos y se conservan mientras la votación esté activa.</p>
         <h2>5. Destinatarios y servicios externos</h2>
         <ul>
+          <li><strong>Vercel Web Analytics</strong> (solo si aceptas la categoría analíticas): medición de visitas anónima y agregada, sin cookies y sin identificarte. Si rechazas las analíticas, no se carga.</li>
           <li><strong>Google Analytics 4</strong> (solo si está configurado y aceptas cookies analíticas): medición de audiencia.</li>
+          <li><strong>Resend</strong> (si el envío por correo está configurado): remite los mensajes del formulario de contacto al correo de la propietaria.</li>
           <li><strong>Google AdSense</strong> (solo si está configurado y aceptas cookies publicitarias): Google y sus socios pueden usar cookies para mostrar anuncios personalizados o no personalizados según tu consentimiento. Puedes gestionar tus preferencias en el banner de cookies y en las herramientas de Google: <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Configuración de anuncios de Google</a>.</li>
           <li><strong>Vercel</strong>: alojamiento de la web. <strong>Upstash</strong>: base de datos Redis donde se guardan los recuentos de votos, el contador agregado de lecturas de artículos y los mensajes de contacto.</li>
-          <li><strong>TheSportsDB</strong>: fuente de los datos deportivos de Primera y Segunda División que mostramos (clasificación, resultados e índice). No le enviamos datos personales.</li>
+          <li><strong>TheSportsDB y API-Football</strong>: fuentes de los datos deportivos de Primera y Segunda División que mostramos (clasificación, resultados, escudos e índice). No les enviamos datos personales.</li>
         </ul>
         <p>No vendemos tus datos personales.</p>
         <h2>6. Tus derechos</h2>

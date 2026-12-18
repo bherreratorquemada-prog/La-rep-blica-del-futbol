@@ -23,6 +23,7 @@ export default function Footer() {
         <nav aria-label="Información legal">
           <h2 className="font-[family-name:var(--font-display)] uppercase tracking-wider text-[#f0d98c]">Legal</h2>
           <ul className="mt-4 grid gap-2 text-sm">
+            <li><Link className="text-stone-300 hover:text-[#f0d98c]" href="/contacto">Contacto</Link></li>
             <li><Link className="text-stone-300 hover:text-[#f0d98c]" href="/privacidad">Política de privacidad</Link></li>
             <li><Link className="text-stone-300 hover:text-[#f0d98c]" href="/terminos">Términos y condiciones</Link></li>
             <li><Link className="text-stone-300 hover:text-[#f0d98c]" href="/cookies">Política de cookies</Link></li>
@@ -36,7 +37,7 @@ export default function Footer() {
         </nav>
       </div>
       <div className="border-t border-[#2a2a30] px-4 py-5 text-center text-xs text-stone-500">
-        © {new Date().getFullYear()} La República del Fútbol. Artículos editoriales originales, votaciones reales de lectores y datos de liga de TheSportsDB.
+        © {new Date().getFullYear()} La República del Fútbol. Artículos editoriales originales, votaciones reales de lectores y datos reales de liga de Primera y Segunda División.
       </div>
     </footer>
   );

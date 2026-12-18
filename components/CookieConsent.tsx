@@ -53,7 +53,7 @@ function applyConsent(c: Consent) {
 
 const categories = [
   { key: "necessary", title: "Necesarias", desc: "Imprescindibles para que la web funcione y recordar tu elección de cookies. Siempre activas.", locked: true },
-  { key: "analytics", title: "Analíticas", desc: "Nos ayudan a entender qué secciones gustan más (Google Analytics 4, solo si está configurado).", locked: false },
+  { key: "analytics", title: "Analíticas", desc: "Nos ayudan a entender qué secciones gustan más (Vercel Web Analytics, medición anónima sin cookies, y Google Analytics 4 si está configurado). Sin tu permiso no se carga ninguna.", locked: false },
   { key: "advertising", title: "Publicitarias", desc: "Permiten mostrar anuncios de Google AdSense y medirlos. Sin tu permiso no se cargan.", locked: false },
   { key: "personalization", title: "Personalización", desc: "Recuerdan tus preferencias, como tu equipo favorito, para adaptar la experiencia.", locked: false },
 ] as const;

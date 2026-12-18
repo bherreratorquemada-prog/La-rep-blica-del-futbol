@@ -20,6 +20,7 @@ export const nav = [
   { href: "/resultados", label: "Resultados" },
   { href: "/articulos", label: "Artículos" },
   { href: "/mi-republica", label: "Mi República" },
+  { href: "/contacto", label: "Contacto" },
 ] as const;
 
 export function pageMeta(title: string, description: string, path: string) {

@@ -12,7 +12,7 @@ export default function Cookies() {
         <h2>Categorías que usamos o podemos usar</h2>
         <ul>
           <li><strong>Necesarias:</strong> funcionamiento básico y recordar tu elección de consentimiento. No requieren permiso.</li>
-          <li><strong>Analíticas:</strong> Google Analytics 4, solo si está configurado y las aceptas. Miden visitas y secciones más usadas.</li>
+          <li><strong>Analíticas:</strong> Vercel Web Analytics (medición de visitas anónima y agregada, sin cookies) y Google Analytics 4 si está configurado. Solo se cargan si aceptas esta categoría; si la rechazas, no se carga ninguna medición.</li>
           <li><strong>Publicitarias:</strong> Google AdSense y sus socios, solo si está configurado y las aceptas. Pueden mostrar anuncios personalizados o no personalizados según tu elección.</li>
           <li><strong>Personalización:</strong> recordar preferencias como tu equipo favorito.</li>
         </ul>
@@ -24,7 +24,7 @@ export default function Cookies() {
         </p>
         <p>También puedes borrar las cookies desde los ajustes de tu navegador. Ten en cuenta que, si rechazas las publicitarias, seguirás viendo la web igual; simplemente no se cargarán anuncios basados en cookies.</p>
         <h2>Proveedores</h2>
-        <p>Google (Analytics y AdSense) actúa como proveedor externo cuando esos servicios están activos y consentidos. Su tratamiento se rige también por las políticas de Google.</p>
+        <p>Vercel (Web Analytics) y Google (Analytics y AdSense) actúan como proveedores externos cuando esos servicios están activos y consentidos. Su tratamiento se rige también por las políticas de cada proveedor.</p>
       </div>
     </section>
   );

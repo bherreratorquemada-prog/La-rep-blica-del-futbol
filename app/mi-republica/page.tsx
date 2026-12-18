@@ -1,6 +1,6 @@
 import SectionHero from "@/components/SectionHero";
 import ProfileCard from "@/components/ProfileCard";
-import ContactForm from "@/components/ContactForm";
+import Link from "next/link";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -15,7 +15,16 @@ export default function MiRepublica() {
       <SectionHero kicker="Tu territorio" title="Mi República" lead="Tu perfil de ciudadano futbolístico: alias, equipo favorito e insignias que se desbloquean con tu actividad real en la República. Sin cuentas ni contraseñas: todo se guarda en tu dispositivo." />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <ProfileCard />
-        <ContactForm />
+        <div className="card p-6">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Habla con la República</h2>
+          <p className="mt-3 leading-relaxed text-stone-300">
+            ¿Una propuesta, una corrección o una idea para la plataforma? El buzón de la casa está en la
+            página de contacto.
+          </p>
+          <Link href="/contacto" className="btn-gold mt-5 inline-flex min-h-12 items-center rounded-full px-6">
+            Ir a contacto →
+          </Link>
+        </div>
       </section>
     </>
   );

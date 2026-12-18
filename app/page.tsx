@@ -9,6 +9,7 @@ import { getLeagues } from "@/lib/football";
 import TeamBadge from "@/components/TeamBadge";
 import { articles, categoryOf, readingMinutes } from "@/lib/articles";
 import { pageMeta } from "@/lib/site";
+import ContactForm from "@/components/ContactForm";
 
 export const metadata = pageMeta(
   "Inicio: votaciones, polémicas y aficiones del fútbol español",
@@ -132,6 +133,21 @@ export default async function Home() {
             ))}
           </div>
           <Link href="/articulos" className="mt-5 inline-flex min-h-11 items-center font-semibold text-[#f0d98c]">Ver todos los artículos →</Link>
+        </div>
+      </section>
+
+      {/* Contacto (cierre de la portada) */}
+      <section className="mx-auto max-w-7xl px-4 pb-4 pt-6 sm:px-6" aria-labelledby="contacto">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div>
+            <h2 id="contacto" className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase">Contacto</h2>
+            <div className="gold-line mt-4 max-w-md" aria-hidden="true" />
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-300">
+              La República la hace su afición: propón una votación, señala una corrección o cuéntanos tu idea.
+              Escríbenos aquí mismo o desde la <Link href="/contacto" className="text-[#f0d98c] underline">página de contacto</Link>.
+            </p>
+          </div>
+          <ContactForm />
         </div>
       </section>
     </>

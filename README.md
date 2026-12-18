@@ -13,7 +13,9 @@ Plataforma digital de aficionados al fútbol español (Primera y Segunda Divisi�
 - **Multiverso real:** 4 escenarios editoriales decididos con votaciones persistentes + generador de universos con plantillas propias y equipos reales (juego de historia alternativa).
 - **Mi República real:** perfil local en el navegador (alias, equipo favorito) e insignias desbloqueables según la actividad real del lector (votos, trivia, juegos, artículos leídos; `lib/activity.ts`). Sin cuentas ni contraseñas.
 - **Laboratorio completo:** trivia de 10 preguntas con récord local, adivina el equipo con datos reales y duelo de penaltis.
-- **Formulario de contacto real:** los mensajes se guardan en Redis (`lrf:contacto`) vía `/api/contacto` cuando existen las variables `KV_*`.
+- **Contacto:** página `/contacto` con el formulario, bloque de contacto al cierre de la portada y enlace en navegación y pie. Los mensajes se guardan en Redis (`lrf:contacto`) vía `/api/contacto` cuando existen las variables `KV_*`; si además existen `RESEND_API_KEY` y `CONTACT_EMAIL_TO`, también se envían por correo a la propietaria vía Resend (reply-to = email del visitante). Sin ninguna de las dos vías configuradas, el endpoint responde 503 honesto.
+- **Analítica de visitas:** Vercel Web Analytics (`@vercel/analytics`, `components/AnalyticsGate.tsx`) integrada en el layout pero **condicionada al consentimiento**: solo se carga si el visitante acepta la categoría «analíticas» del banner; si rechaza o no ha elegido, no se carga. Es medición anónima y agregada, sin cookies. **Paso pendiente en Vercel:** activar Analytics en el panel del proyecto (pestaña Analytics → Enable) para que empiece a recoger datos; hasta entonces no recoge nada. GA4 sigue preparado y desactivado sin ID.
+- **Datos deportivos con clave propia (preparado):** si existe `API_FOOTBALL_KEY`, `lib/football.ts` usa **API-Football** (plan gratuito, 100 peticiones/día) para la clasificación **completa** y partidos de Primera (id 140) y Segunda (id 141), con caché de 6 horas (≤24 peticiones/día) y escudos de la propia API. Sin clave, o si la API falla, cae a TheSportsDB como hasta ahora. La atribución en Resultados/Bolsa nombra la fuente que realmente sirvió los datos.
 - No hay suscripciones ni pagos; AdSense y GA4 siguen preparados y desactivados hasta tener identificadores reales.
 
 ## Rotación editorial prevista (desde enero de 2027)
@@ -48,9 +50,9 @@ Otros comandos: `npm run lint`, `npm run typecheck`.
 ## Estructura
 
 ```
-app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), artículos editoriales (/articulos, /articulos/[slug], /articulos/categoria/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos, api/articulos/vistas
-components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, FanWar, ProfileCard, MultiverseGenerator, Games, ArticleTracker, ArticleBrowser (buscador), ArticleCard, CategoryChips, TeamBadge, CookieConsent, AdSlot, ContactForm, SectionHero
-lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial + taxonomía de categorías), polls.ts (votaciones), voteStore.ts (almacén de votos), viewsStore.ts (contador de lecturas), redis.ts (cliente Upstash compartido), football.ts (datos TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
+app/                  Rutas (App Router): inicio, secciones, /resultados (datos reales), /contacto, artículos editoriales (/articulos, /articulos/[slug], /articulos/categoria/[slug]), legal, 404, sitemap, robots, api/contacto, api/votos, api/articulos/vistas
+components/           Header, Footer, Crest, VoteCard, VerdictSummary, Quiz, FanWar, ProfileCard, MultiverseGenerator, Games, ArticleTracker, ArticleBrowser (buscador), ArticleCard, CategoryChips, TeamBadge, CookieConsent, AnalyticsGate (Vercel Analytics con consentimiento), AdSlot, ContactForm, SectionHero
+lib/                  site.ts (config y SEO), data.ts (trivia), articles.ts (editorial + taxonomía de categorías), polls.ts (votaciones), voteStore.ts (almacén de votos), viewsStore.ts (contador de lecturas), redis.ts (cliente Upstash compartido), football.ts (datos API-Football con clave propia o TheSportsDB), indice.ts (Índice República), teams.ts (42 equipos 2026/27), activity.ts (perfil e insignias locales)
 public/               favicon.svg, ads.txt (la imagen OG 1200×630 y los iconos PNG se generan por código: app/opengraph-image.tsx, app/icon.tsx, app/apple-icon.tsx)
 ```
 
@@ -68,6 +70,9 @@ Ver `.env.example`. Resumen:
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase futuro | Aún no se usan |
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor | Jamás en el frontend ni en Git |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` / `KV_REST_API_TOKEN`) | Persistencia compartida permanente de votos | Sin ellas, votos en memoria del servidor; en Vercel se inyectan al conectar un Redis gratuito de Upstash |
+| `API_FOOTBALL_KEY` | Clave propia de API-Football (clasificación completa) | Vacío = TheSportsDB. Registro gratuito en dashboard.api-football.com; ponerla solo en Vercel, nunca en Git |
+| `API_FOOTBALL_LEAGUE_PRIMERA` / `API_FOOTBALL_LEAGUE_SEGUNDA` | Ids de liga en API-Football | Por defecto 140 (Primera) y 141 (Segunda) |
+| `RESEND_API_KEY` + `CONTACT_EMAIL_TO` | Enviar los mensajes de contacto por correo (Resend) | Sin ellas, los mensajes solo se guardan en Redis. `CONTACT_EMAIL_FROM` opcional (defecto `onboarding@resend.dev`; para remitir desde dominio propio hay que verificarlo en Resend) |
 
 ## Cookies, consentimiento y CMP
 
@@ -84,6 +89,25 @@ Ver `.env.example`. Resumen:
 4. Sustituye el comentario de `public/ads.txt` por la línea oficial que te dé Google (`google.com, pub-…, DIRECT, f08c47fec0942fa0`) y comprueba `https://tudominio.com/ads.txt`.
 5. Activa la CMP certificada de Google para el EEE y, si quieres, los anuncios automáticos (Auto Ads) desde el panel de AdSense. Los espacios manuales reservados ya existen (`components/AdSlot.tsx`); para unidades manuales, pasa el `slot` de cada bloque.
 6. Nunca incentives clics ni coloques anuncios junto a botones de juego o formularios: los espacios actuales están entre secciones.
+
+## Activar la analítica de visitas (Vercel Web Analytics)
+
+1. El código ya está integrado y respeta el consentimiento analítico del banner.
+2. En el panel de Vercel del proyecto, pestaña **Analytics**, pulsa **Enable** (plan Hobby incluido). Sin este paso no se recoge ningún dato.
+3. Las visitas de quienes rechacen las analíticas no se miden: es intencionado.
+
+## Activar la clasificación completa (API-Football gratis)
+
+1. Regístrate gratis en [dashboard.api-football.com](https://dashboard.api-football.com) (plan Free: 100 peticiones/día, sin tarjeta).
+2. Copia tu clave de la sección «My Access» / API Key del panel.
+3. En Vercel → proyecto → Settings → Environment Variables, crea `API_FOOTBALL_KEY` con esa clave (Production, Preview y Development) y redespliega.
+4. La web pasará a mostrar la clasificación completa de Primera y Segunda con caché de 6 horas (≤24 peticiones/día). Si la clave falla o se agota el cupo, cae sola a TheSportsDB. Nunca pongas la clave en el repo.
+
+## Activar el correo de contacto (Resend)
+
+1. Cuenta gratuita en [resend.com](https://resend.com) y crea una API Key.
+2. En Vercel → Settings → Environment Variables: `RESEND_API_KEY` (la clave) y `CONTACT_EMAIL_TO` (el correo destino de la propietaria). Redespliega.
+3. Sin dominio verificado, Resend solo permite remitir desde `onboarding@resend.dev` y, en el plan gratuito sin verificar, puede limitar los destinatarios a tu propio correo de la cuenta. Al tener dominio propio, verifícalo en Resend y pon `CONTACT_EMAIL_FROM` con una dirección de ese dominio.
 
 ## Activar Google Analytics 4 y Search Console
 

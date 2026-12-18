@@ -1,5 +1,6 @@
 import SectionHero from "@/components/SectionHero";
 import FanWar from "@/components/FanWar";
+import DueloAficiones from "@/components/DueloAficiones";
 import AdSlot from "@/components/AdSlot";
 import { pageMeta } from "@/lib/site";
 
@@ -13,7 +14,8 @@ export default function Guerra() {
   return (
     <>
       <SectionHero kicker="Defiende tus colores" title="Guerra de Aficiones" lead="Los 42 equipos de Primera y Segunda, un voto por lector y un ranking que se mueve solo con votos reales. Que gane la afición que más siente." />
-      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <section className="mx-auto grid max-w-4xl gap-8 px-4 py-12 sm:px-6">
+        <DueloAficiones />
         <FanWar />
       </section>
       <AdSlot />

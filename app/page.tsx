@@ -10,6 +10,11 @@ import TeamBadge from "@/components/TeamBadge";
 import { articles, categoryOf, readingMinutes } from "@/lib/articles";
 import { pageMeta } from "@/lib/site";
 import ContactForm from "@/components/ContactForm";
+import ParteRepublica from "@/components/ParteRepublica";
+import DueloAficiones from "@/components/DueloAficiones";
+
+// El parte de hoy se regenera cada media hora con datos reales.
+export const revalidate = 1800;
 
 export const metadata = pageMeta(
   "Inicio: votaciones, polémicas y aficiones del fútbol español",
@@ -71,6 +76,9 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* El parte de hoy (datos reales) */}
+      <ParteRepublica />
+
       {/* Secciones */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-labelledby="secciones">
         <h2 id="secciones" className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase">Las instituciones de la República</h2>
@@ -107,6 +115,25 @@ export default async function Home() {
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2">
         <VoteCard poll={featuredPoll} />
         <VerdictSummary />
+      </section>
+
+      {/* Duelo en directo + calendario y tarjeta */}
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-5">
+        <div className="card border-[#d4af37]/30 p-6 lg:col-span-3">
+          <DueloAficiones mini />
+        </div>
+        <div className="grid gap-6 lg:col-span-2">
+          <Link href="/calendario" className="card group p-6">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold uppercase group-hover:text-[#f0d98c]">Calendario de la jornada</h2>
+            <p className="mt-2 text-stone-300">Próximos partidos por día, últimos resultados y cuenta atrás al siguiente encuentro.</p>
+            <span className="mt-4 inline-block font-semibold text-[#f0d98c]">Ver el calendario →</span>
+          </Link>
+          <Link href="/tarjeta" className="card group p-6">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold uppercase group-hover:text-[#f0d98c]">Tu tarjeta de ciudadano</h2>
+            <p className="mt-2 text-stone-300">Tu alias, tu equipo, tu nivel y tus insignias en una imagen para compartir.</p>
+            <span className="mt-4 inline-block font-semibold text-[#f0d98c]">Crear mi tarjeta →</span>
+          </Link>
+        </div>
       </section>
 
       {/* Datos reales de Primera */}

@@ -3,7 +3,7 @@ import { site } from "@/lib/site";
 import { articles, usedCategories } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/articulos", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
+  const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
   const main = paths.map((p) => ({
     url: `${site.url}${p}`,
     lastModified: new Date(),

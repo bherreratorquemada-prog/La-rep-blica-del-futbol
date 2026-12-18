@@ -1,16 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
 import AnalyticsGate from "@/components/AnalyticsGate";
+import InstalarApp from "@/components/InstalarApp";
 import { site } from "@/lib/site";
 
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald", weight: ["400", "500", "600", "700"], display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
+export const viewport: Viewport = {
+  themeColor: "#0b0b0d",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  applicationName: "La República del Fútbol",
+  appleWebApp: { capable: true, title: "República", statusBarStyle: "black-translucent" },
   metadataBase: new URL(site.url),
   title: { default: "LA REPÚBLICA DEL FÚTBOL — El fútbol pertenece a quienes lo sienten", template: "%s | LA REPÚBLICA DEL FÚTBOL" },
   description: site.description,
@@ -51,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <CookieConsent />
         <AnalyticsGate />
+        <InstalarApp />
       </body>
     </html>
   );

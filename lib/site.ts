@@ -21,6 +21,8 @@ export const nav = [
   { href: "/guerra-de-aficiones", label: "Guerra de Aficiones" },
   { href: "/laboratorio", label: "Laboratorio" },
   { href: "/resultados", label: "Resultados" },
+  { href: "/calendario", label: "Calendario" },
+  { href: "/tarjeta", label: "Tarjeta de ciudadano" },
   { href: "/articulos", label: "Artículos" },
   { href: "/mi-republica", label: "Mi República" },
   { href: "/contacto", label: "Contacto" },

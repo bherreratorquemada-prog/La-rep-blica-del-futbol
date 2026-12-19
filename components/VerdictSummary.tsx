@@ -27,8 +27,8 @@ export default function VerdictSummary() {
         <p className="mt-5 text-sm text-stone-400">No se pudo cargar el veredicto ahora mismo.</p>
       ) : !data ? (
         <p className="mt-5 text-sm text-stone-400">Cargando veredicto…</p>
-      ) : data.total === 0 ? (
-        <p className="mt-5 text-sm text-stone-300">Aún no hay votos: sé la primera persona en dictar sentencia.</p>
+      ) : data.total <= 20 ? (
+        <p className="mt-5 text-sm text-stone-300">Sé de los primeros ciudadanos en dictar sentencia.</p>
       ) : (
         <div className="mt-5" role="img" aria-label={`Veredicto de los lectores: ${guilty}% culpable, ${innocent}% inocente, con ${data.total} votos`}>
           <div className="flex h-4 overflow-hidden rounded-full">

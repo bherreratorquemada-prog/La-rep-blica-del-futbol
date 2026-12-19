@@ -99,7 +99,8 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
   }, [user, pending, voted, bloqueada]);
 
   // En la votación de Oro el resultado real se ve siempre; votar es premium.
-  const showResults = Boolean(result && (voted || pending || poll.premium));
+  const totalVisible = Boolean(result && result.total > 20);
+  const showResults = Boolean(result && totalVisible && (voted || pending || poll.premium));
   return (
     <div className="card p-6">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0d98c]">{kicker}</p>
@@ -126,14 +127,20 @@ export default function VoteCard({ poll, kicker = "Parlamento · Votación activ
           ? error
           : voted
             ? result
-              ? `Voto registrado. ${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores${result.shared ? "" : " en esta sesión del servidor (recuento aún no permanente)"}.`
+              ? totalVisible
+                ? `Voto registrado. ${result.total.toLocaleString("es-ES")} votos de lectores${result.shared ? "" : " en esta sesión del servidor (recuento aún no permanente)"}.`
+                : "Voto registrado. Sé de los primeros ciudadanos en votar."
               : "Voto registrado. Cargando resultados…"
             : pending && !user
               ? "Tu elección está guardada en este navegador. Aún no cuenta en el recuento."
               : result
               ? bloqueada
-                ? `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de Ciudadanos de Oro. El resultado es público; votar es exclusivo de la suscripción.`
-                : `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores. Elige una opción.`
+                ? totalVisible
+                  ? `${result.total.toLocaleString("es-ES")} votos de Ciudadanos de Oro. El resultado es público; votar es exclusivo de la suscripción.`
+                  : "Sé de los primeros Ciudadanos de Oro en votar. El resultado es público; votar es exclusivo de la suscripción."
+                : totalVisible
+                  ? `${result.total.toLocaleString("es-ES")} votos de lectores. Elige una opción.`
+                  : "Sé de los primeros ciudadanos en votar. Elige tu bando."
               : "Cargando votación…"}
       </p>
       {!user && !bloqueada && pending && (

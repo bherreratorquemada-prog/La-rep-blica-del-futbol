@@ -63,15 +63,19 @@ export default async function Home() {
       {/* Hero: en 5 segundos, qué hacer aquí */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#d4af3730,transparent_55%),radial-gradient(ellipse_at_bottom,#8b1e1e40,transparent_60%)]" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 text-center sm:px-6 sm:pt-20">
+        <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-8 text-center sm:px-6 sm:pb-12 sm:pt-20">
           <p className="rise text-xs font-bold uppercase tracking-[0.35em] text-[#f0d98c]">Primera · Segunda · La afición decide</p>
-          <h1 className="rise mx-auto mt-5 max-w-5xl font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-[1.02] sm:text-7xl">
+          <h1 className="rise mx-auto mt-5 max-w-5xl font-[family-name:var(--font-display)] text-4xl font-bold uppercase leading-[1.02] sm:text-7xl">
             El fútbol pertenece a <span className="gold-text">quienes lo sienten</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-200">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-stone-200 sm:mt-6 sm:text-lg">
             Aquí no miras el fútbol: <strong className="text-white">lo decides tú</strong>. Vota, acierta la quiniela y hazte ciudadano en menos de un minuto.
           </p>
-          <div className="mx-auto mt-9 grid max-w-5xl gap-4 text-left sm:grid-cols-3">
+          {/* Votación destacada en el primer pantallazo: votar sin scroll */}
+          <div className="mx-auto mt-7 max-w-2xl text-left">
+            <VoteCard poll={featuredPoll} kicker="Parlamento · El debate de hoy" />
+          </div>
+          <div className="mx-auto mt-9 hidden max-w-5xl gap-4 text-left sm:grid sm:grid-cols-3">
             {[
               { n:"1", href:"/parlamento", t:"Vota ahora", d:"Sin registro para elegir: tu voto cuenta al crear tu cuenta gratis.", c:"Votar →", gold:true },
               { n:"2", href:"/quiniela", t:"Haz la quiniela", d:"1, X o 2 en partidos reales. Con cuenta, entras en la clasificación.", c:"Jugar la quiniela →", gold:false },
@@ -133,9 +137,8 @@ export default async function Home() {
 
       <AdSlot />
 
-      {/* Votación + polémica */}
-      <section className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2">
-        <VoteCard poll={featuredPoll} />
+      {/* Polémica de la semana (la votación destacada va en el hero) */}
+      <section className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
         <VerdictSummary />
       </section>
 

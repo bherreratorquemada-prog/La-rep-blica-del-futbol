@@ -150,7 +150,7 @@ export default async function ParteRepublica({ articles = articulosEstaticos }: 
               <>
                 <p className="mt-3 leading-relaxed text-stone-200">{featuredPoll.question}</p>
                 <p className="mt-2 text-sm leading-relaxed text-stone-400">
-                  La votación destacada de la República espera tus votos reales para ponerse reñida.
+                  Sé de los primeros ciudadanos en votar y que se ponga reñida.
                 </p>
               </>
             )}

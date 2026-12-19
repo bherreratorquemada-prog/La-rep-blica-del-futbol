@@ -147,7 +147,7 @@ export default function DueloAficiones({ mini = false }: { mini?: boolean }) {
         <div className="mt-4">
           <p className="leading-relaxed text-stone-300">
             {result.total === 0
-              ? "Todavía no hay votos en la Guerra de Aficiones, así que aún no hay duelo que contar. El primer voto puede ser el tuyo."
+              ? "Sé de los primeros ciudadanos en votar por tu afición: en cuanto dos hinchadas sumen, aquí verás su duelo en directo."
               : "De momento solo una afición tiene votos. En cuanto otra sume, aquí verás el duelo en directo entre las dos más votadas."}
           </p>
           <Link href="/guerra-de-aficiones" className="btn-gold mt-4 inline-flex min-h-12 items-center rounded-full px-6">
@@ -204,7 +204,9 @@ export default function DueloAficiones({ mini = false }: { mini?: boolean }) {
             ))}
           </div>
           <p className="mt-4 text-sm text-stone-500">
-            {result.total.toLocaleString("es-ES")} {result.total === 1 ? "voto" : "votos"} en total entre las 42 aficiones.{" "}
+            {result.total > 20
+              ? `${result.total.toLocaleString("es-ES")} votos en total entre las 42 aficiones. `
+              : "Sé de los primeros ciudadanos en votar. "}
             <Link href="/guerra-de-aficiones" className="font-semibold text-[#f0d98c] underline-offset-4 hover:underline">
               Ver la Guerra de Aficiones completa →
             </Link>

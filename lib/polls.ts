@@ -6,13 +6,14 @@ import { teams } from "./teams";
 export type PollOption = { id: string; label: string };
 export type Poll = { id: string; question: string; options: PollOption[]; premium?: boolean };
 
+// Votación destacada: el debate del día, con bandos claros.
+// Coincide con la pieza de TikTok «¿Fuera el VAR?» del 19 dic 2026.
 export const featuredPoll: Poll = {
-  id: "poll-derbi",
-  question: "¿Quién manda esta temporada en Primera?",
+  id: "poll-fuera-var",
+  question: "¿Fuera el VAR del fútbol español?",
   options: [
-    { id: "a", label: "El líder actual" },
-    { id: "b", label: "El perseguidor" },
-    { id: "c", label: "La sorpresa del año" },
+    { id: "fuera", label: "Fuera: nos está robando el fútbol" },
+    { id: "se-queda", label: "Se queda: sin VAR hay más robos" },
   ],
 };
 

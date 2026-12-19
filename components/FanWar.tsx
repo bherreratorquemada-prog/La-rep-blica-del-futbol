@@ -36,7 +36,7 @@ function Ranking({ result, limit }: { result: Result; limit?: number }) {
             <TeamBadge name={t.name} badge={t.badge} size={32} />
             <span className="font-medium">{t.name} <span className="text-xs uppercase tracking-wider text-stone-500">· {t.division}</span></span>
           </span>
-          <span className="text-sm text-stone-300">{t.votes.toLocaleString("es-ES")} {t.votes === 1 ? "voto" : "votos"}</span>
+          {result.total > 20 && <span className="text-sm text-stone-300">{t.votes.toLocaleString("es-ES")} {t.votes === 1 ? "voto" : "votos"}</span>}
         </li>
       ))}
     </ol>
@@ -47,7 +47,7 @@ export function FanRankingMini() {
   const { result, error } = useFanTally();
   return (
     <div>
-      <p className="text-xs uppercase tracking-widest text-stone-500">Votos reales de lectores, desde cero</p>
+      <p className="text-xs uppercase tracking-widest text-stone-500">Sé de los primeros ciudadanos en votar</p>
       <div className="mt-5">
         {error ? <p className="text-stone-300" role="status">{error}</p>
           : result ? <Ranking result={result} limit={5} />
@@ -139,7 +139,7 @@ export default function FanWar() {
           <div className="mt-5 rounded-2xl border border-[#d4af37]/40 bg-[#d4af37]/10 p-4">
             <p className="font-semibold text-white">Tu afición necesita refuerzos. Reta a un amigo en un toque:</p>
             <Compartir destacado className="mt-3" etiqueta="Retar a mi gente"
-              texto={`Yo ya defiendo a ${teamById(voted)!.name} en la Guerra de Aficiones${result ? ` (${(result.tally[voted] ?? 0).toLocaleString("es-ES")} votos reales)` : ""}. ¿Tu hinchada puede superarnos? Vota por la tuya:`} />
+              texto={`Yo ya defiendo a ${teamById(voted)!.name} en la Guerra de Aficiones${result && result.total > 20 ? ` (${(result.tally[voted] ?? 0).toLocaleString("es-ES")} votos reales)` : ""}. ¿Tu hinchada puede superarnos? Vota por la tuya:`} />
           </div>
         )}
         {error && <p className="mt-3 text-red-300" role="status">{error}</p>}
@@ -148,7 +148,9 @@ export default function FanWar() {
         <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Ranking de aficiones</h2>
         <p className="mt-1 text-sm text-stone-400">
           {result
-            ? `${result.total.toLocaleString("es-ES")} ${result.total === 1 ? "voto" : "votos"} de lectores. Los 42 equipos de Primera y Segunda, ordenados por votos reales.`
+            ? result.total > 20
+              ? `${result.total.toLocaleString("es-ES")} votos de lectores. Los 42 equipos de Primera y Segunda, ordenados por votos reales.`
+              : "Sé de los primeros ciudadanos en votar. Los 42 equipos de Primera y Segunda, ordenados por votos reales."
             : "Cargando ranking…"}
         </p>
         <div className="mt-5">

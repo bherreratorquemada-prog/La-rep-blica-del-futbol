@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getSupabase, supabaseConfigured, useSession, authErrorEs } from "@/lib/supabase";
 
@@ -16,6 +16,25 @@ export default function AccountForm() {
   const [notice, setNotice] = useState("");
   const [plan, setPlan] = useState<"gratis"|"oro">("gratis");
   const [promocionesEmail, setPromocionesEmail] = useState(false);
+  const [motivo, setMotivo] = useState<string | null>(null);
+  const [volver, setVolver] = useState<string | null>(null);
+
+  // Si viene de votar o de la quiniela: motivo arriba, pestaña de registro
+  // abierta y vuelta automática a donde estaba al entrar con sesión.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("motivo");
+    const v = q.get("volver");
+    if (v && v.startsWith("/") && !v.startsWith("//")) setVolver(v);
+    if (m === "voto" || m === "quiniela") {
+      setMotivo(m);
+      if (q.get("modo") !== "entrar") setMode("registro");
+    }
+    const errDesc = q.get("error_description") ?? "";
+    if (/provider|google|oauth/i.test(errDesc)) {
+      setError("El acceso con Google aún no está activado. Crea tu cuenta con correo y contraseña: tarda 10 segundos.");
+    }
+  }, []);
 
   if (!supabaseConfigured) {
     return (
@@ -103,15 +122,34 @@ export default function AccountForm() {
           updated_at: new Date().toISOString(),
         });
         if(plan==="oro"){window.location.href="/premium";return;}
+        if (volver) { window.location.href = volver; return; }
         setNotice("Cuenta creada y sesión iniciada. Bienvenido a la República.");
       }
       else setNotice("Cuenta creada. Te hemos enviado un correo de confirmación: ábrelo y pulsa el enlace para activar tu cuenta, y luego inicia sesión aquí.");
     } else {
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (err) setError(authErrorEs(err.message));
+      else if (volver) { window.location.href = volver; return; }
       else setNotice("Sesión iniciada. Bienvenido de nuevo.");
     }
     setBusy(false);
+  }
+
+  async function entrarConGoogle() {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    const destino = volver ?? "/cuenta";
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}${destino}` },
+    });
+    if (err) {
+      setBusy(false);
+      setError("El acceso con Google aún no está activado. Crea tu cuenta con correo y contraseña: tarda 10 segundos.");
+    }
+    // Sin error, el navegador sale hacia Google y vuelve con sesión.
   }
 
   async function resetPassword() {
@@ -133,6 +171,23 @@ export default function AccountForm() {
 
   return (
     <div className="card p-6">
+      {motivo && (
+        <p className="mb-4 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 px-4 py-3 font-semibold text-stone-100" role="status">
+          {motivo === "voto"
+            ? "Estás a un paso de que tu voto cuente"
+            : "Estás a un paso de entrar en la clasificación"}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={entrarConGoogle}
+        disabled={busy}
+        className="mb-4 flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-[#2a2a30] bg-white px-6 font-semibold text-stone-900 transition hover:border-[#d4af37] disabled:opacity-60"
+      >
+        <span aria-hidden="true" className="font-[family-name:var(--font-display)] text-lg font-bold">G</span>
+        Continuar con Google
+      </button>
+      <p className="mb-4 text-center text-sm text-stone-500">o con tu correo</p>
       <div className="flex gap-2" role="tablist" aria-label="Entrar o crear cuenta">
         {([["entrar", "Iniciar sesión"], ["registro", "Crear cuenta"]] as const).map(([m, label]) => (
           <button

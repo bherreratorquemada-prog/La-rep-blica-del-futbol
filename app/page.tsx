@@ -73,9 +73,9 @@ export default async function Home() {
           </p>
           <div className="mx-auto mt-9 grid max-w-5xl gap-4 text-left sm:grid-cols-3">
             {[
-              { n:"1", href:"/parlamento", t:"Vota ahora", d:"Las grandes decisiones y polémicas del fútbol español, voto a voto.", c:"Votar →", gold:true },
-              { n:"2", href:"/quiniela", t:"Haz la quiniela", d:"1, X o 2 en partidos reales de Primera y Segunda. Suma puntos.", c:"Jugar la quiniela →", gold:false },
-              { n:"3", href:"/cuenta", t:"Hazte ciudadano", d:"Cuenta gratis: tu equipo, tus puntos, tu tarjeta y tu ranking.", c:"Crear mi cuenta →", gold:false },
+              { n:"1", href:"/parlamento", t:"Vota ahora", d:"Sin registro para elegir: tu voto cuenta al crear tu cuenta gratis.", c:"Votar →", gold:true },
+              { n:"2", href:"/quiniela", t:"Haz la quiniela", d:"1, X o 2 en partidos reales. Con cuenta, entras en la clasificación.", c:"Jugar la quiniela →", gold:false },
+              { n:"3", href:"/cuenta", t:"Suma puntos y sube en el ranking", d:"Cada voto y cada acierto suma. Cuenta gratis en 10 segundos.", c:"Crear mi cuenta →", gold:false },
             ].map(a=>(
               <Link key={a.href} href={a.href} className={`card group p-6 ${a.gold?"border-2 border-[#d4af37] bg-[#d4af37]/10":"border-[#d4af37]/30"}`}>
                 <span className="gold-text font-[family-name:var(--font-display)] text-4xl font-bold" aria-hidden="true">{a.n}</span>

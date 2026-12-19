@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import TeamBadge from "./TeamBadge";
 import {
@@ -47,6 +47,8 @@ export default function Quiniela({
   // Comodín Oro: un cambio de pronóstico tras guardar la quiniela.
   const [comodinUsado, setComodinUsado] = useState(false);
   const [picksGuardados, setPicksGuardados] = useState<Picks>({});
+  const [ctaCuenta, setCtaCuenta] = useState(false);
+  const sincronizada = useRef<string | null>(null);
 
   const resultadoPorClave = useMemo(
     () => new Map(resultados.map((r) => [r.clave, r])),
@@ -132,9 +134,36 @@ export default function Quiniela({
           setPicks(data.picks as Picks);
           setPicksGuardados(data.picks as Picks);
           setGuardada(true);
+        } else if (!error) {
+          // Quiniela guardada sin cuenta: al registrarse entra sola en la clasificación.
+          const local = getEstadoJuego().quinielas[jornada];
+          const clave = `${user.id}-${jornada}`;
+          if (local && Object.keys(local).length > 0 && sincronizada.current !== clave) {
+            sincronizada.current = clave;
+            supabase.from("quinielas").upsert(
+              {
+                user_id: user.id,
+                alias: alias || getProfile().alias || "Ciudadano de la República",
+                jornada_key: jornada,
+                picks: local,
+                puntos: aciertosQuiniela(local, resultados).puntos,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "user_id,jornada_key" }
+            ).then(({ error: errSync }) => {
+              if (!alive) return;
+              if (errSync && esTablaInexistente(errSync)) setPreparacion(true);
+              else if (!errSync) {
+                setMensaje("Tu quiniela ya está en tu cuenta y entra en la clasificación.");
+                cargarClasificacion();
+              }
+            });
+          }
         }
       });
     return () => { alive = false; };
+    // alias/resultados/cargarClasificacion se leen al sincronizar; no deben relanzar el efecto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, jornada]);
 
   useEffect(() => { cargarClasificacion(); }, [cargarClasificacion]);
@@ -199,7 +228,13 @@ export default function Quiniela({
     }
     const sync = await awardPoints(`quiniela-${jornada}`, PUNTOS.quinielaGuardada);
     if (sync === "preparacion") setPreparacion(true);
-    setMensaje(`${aviso} +${PUNTOS.quinielaGuardada} puntos de ciudadano por jugar la jornada.`);
+    if (!user && supabaseConfigured) {
+      setCtaCuenta(true);
+      setMensaje("Quiniela guardada en este navegador.");
+    } else {
+      setCtaCuenta(false);
+      setMensaje(`${aviso} +${PUNTOS.quinielaGuardada} puntos de ciudadano por jugar la jornada.`);
+    }
   }
 
   const ligas = [...new Set(partidos.map((p) => p.liga))];
@@ -214,7 +249,7 @@ export default function Quiniela({
           <li>Guardar tu quiniela suma <strong className="text-[#f0d98c]">{PUNTOS.quinielaGuardada} puntos de ciudadano</strong> y cada acierto, {PUNTOS.aciertoQuiniela} más en el <Link href="/ranking" className="text-[#f0d98c] underline">Ranking de Ciudadanos</Link>.</li>
           <li>{user
             ? "Tu quiniela se guarda en tu cuenta y entra en la clasificación."
-            : <>Sin cuenta se guarda en este navegador. <Link href="/cuenta" className="font-semibold text-[#f0d98c]">Crea tu cuenta gratuita</Link> para entrar en la clasificación.</>}</li>
+            : <>Sin cuenta se guarda en este navegador. <Link href="/cuenta?volver=/quiniela&motivo=quiniela" className="font-semibold text-[#f0d98c]">Crea tu cuenta gratuita</Link> para entrar en la clasificación.</>}</li>
         </ul>
         <li>
           {premium
@@ -331,6 +366,13 @@ export default function Quiniela({
             : "Guardar mi quiniela"}
         </button>
         {mensaje && <p className="mt-3 text-[#f0d98c]" role="status">{mensaje}</p>}
+        {ctaCuenta && !user && (
+          <p className="mt-3 leading-relaxed text-stone-300">
+            <strong className="text-white">Crea tu cuenta gratis para que entre en la clasificación</strong>{" "}
+            y no perderla si cambias de móvil.{" "}
+            <Link href="/cuenta?volver=/quiniela&motivo=quiniela" className="font-semibold text-[#f0d98c]">Crear mi cuenta →</Link>
+          </p>
+        )}
         <Compartir
           destacado
           className="mt-5 border-t border-[#2a2a30] pt-4"
@@ -344,7 +386,7 @@ export default function Quiniela({
         {!user && supabaseConfigured && (
           <p className="mt-3 text-stone-400">
             ¿Quieres aparecer en la clasificación?{" "}
-            <Link href="/cuenta" className="font-semibold text-[#f0d98c]">Crea tu cuenta gratuita →</Link>
+            <Link href="/cuenta?volver=/quiniela&motivo=quiniela" className="font-semibold text-[#f0d98c]">Crea tu cuenta gratuita →</Link>
           </p>
         )}
       </div>

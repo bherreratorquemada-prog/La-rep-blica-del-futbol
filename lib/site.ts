@@ -4,8 +4,9 @@ export const site = {
   slogan: "EL FÚTBOL PERTENECE A QUIENES LO SIENTEN",
   description:
     "Plataforma de aficionados al fútbol español: votaciones, polémicas, índice con datos reales, guerra de aficiones y juegos. Primera y Segunda División.",
-  // Evita que canonical, Open Graph y sitemap apunten a localhost si falta la variable de entorno.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://la-rep-bblica-del-futbol.vercel.app",
+  // Dominio de producción configurado en la ficha del repositorio. En Vercel,
+  // NEXT_PUBLIC_SITE_URL debe apuntar al dominio de producción definitivo.
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://la-rep-blica-del-futbol.vercel.app",
   adsenseClientId: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? "",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",
 };

@@ -2,11 +2,14 @@ import SectionHero from "@/components/SectionHero";
 import AccountForm from "@/components/AccountForm";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta(
-  "Tu cuenta",
-  "Crea tu cuenta gratuita en La República del Fútbol: perfil sincronizado entre dispositivos y comentarios en los artículos.",
-  "/cuenta"
-);
+export const metadata = {
+  ...pageMeta(
+    "Tu cuenta",
+    "Crea tu cuenta gratuita en La República del Fútbol: perfil sincronizado entre dispositivos y comentarios en los artículos.",
+    "/cuenta"
+  ),
+  robots: { index: false, follow: true },
+};
 
 export default function Cuenta() {
   return (

@@ -3,11 +3,14 @@ import SectionHero from "@/components/SectionHero";
 import TarjetaCiudadano from "@/components/TarjetaCiudadano";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta(
-  "Tu tarjeta de ciudadano para compartir",
-  "Genera tu tarjeta de ciudadano de La República del Fútbol con tu alias, tu equipo, tu nivel y tus insignias, y compártela en WhatsApp o Instagram.",
-  "/tarjeta"
-);
+export const metadata = {
+  ...pageMeta(
+    "Tu tarjeta de ciudadano para compartir",
+    "Genera tu tarjeta de ciudadano de La República del Fútbol con tu alias, tu equipo, tu nivel y tus insignias, y compártela en WhatsApp o Instagram.",
+    "/tarjeta"
+  ),
+  robots: { index: false, follow: true },
+};
 
 export default function Tarjeta() {
   return (

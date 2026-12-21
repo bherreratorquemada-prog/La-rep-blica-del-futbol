@@ -5,11 +5,14 @@ import Link from "next/link";
 import RetencionDiaria from "@/components/RetencionDiaria";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta(
-  "Mi República: tu perfil de aficionado",
-  "Tu alias, tu equipo favorito y tus insignias según tu actividad real en La República del Fútbol, sincronizado con tu cuenta o guardado en tu dispositivo.",
-  "/mi-republica"
-);
+export const metadata = {
+  ...pageMeta(
+    "Mi República: tu perfil de aficionado",
+    "Tu alias, tu equipo favorito y tus insignias según tu actividad real en La República del Fútbol, sincronizado con tu cuenta o guardado en tu dispositivo.",
+    "/mi-republica"
+  ),
+  robots: { index: false, follow: true },
+};
 
 export default function MiRepublica() {
   return (

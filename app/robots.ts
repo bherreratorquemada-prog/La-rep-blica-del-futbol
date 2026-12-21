@@ -6,7 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/admin/", "/cuenta/", "/login", "/registro"],
+      // Las páginas privadas/personalizadas usan noindex en sus metadatos.
+      // No se bloquean aquí para que Google pueda leer esa directiva.
+      disallow: ["/api/", "/admin/", "/login", "/registro"],
     },
     sitemap: `${site.url}/sitemap.xml`,
   };

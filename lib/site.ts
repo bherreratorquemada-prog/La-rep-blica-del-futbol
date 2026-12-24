@@ -3,8 +3,8 @@ export const site = {
   shortName: "La República",
   slogan: "EL FÚTBOL PERTENECE A QUIENES LO SIENTEN",
   description:
-    "Plataforma de aficionados al fútbol español: votaciones, polémicas, índice con datos reales, guerra de aficiones y juegos. Primera y Segunda División.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    "La República del Fútbol: la plataforma de la afición al fútbol español. Votaciones, quiniela, polémicas, guerra de aficiones y ranking. Primera y Segunda División.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://la-rep-blica-del-futbol.vercel.app",
   adsenseClientId: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? "",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",
 };

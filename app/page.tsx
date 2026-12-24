@@ -20,8 +20,8 @@ import CuentaAtrasOro from "@/components/CuentaAtrasOro";
 export const revalidate = 300;
 
 export const metadata = pageMeta(
-  "Inicio: votaciones, polémicas y aficiones del fútbol español",
-  "Portada de La República del Fútbol: votación destacada, polémica de la semana, ranking de aficiones y actualidad de Primera y Segunda División.",
+  "La República del Fútbol: votaciones, quiniela y aficiones",
+  "La República del Fútbol es la plataforma de la afición: vota en el Parlamento, juega la quiniela, juzga polémicas y defiende a tu equipo. Primera y Segunda División.",
   "/"
 );
 

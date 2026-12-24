@@ -8,7 +8,7 @@ import { camaraAlta } from "@/lib/camaraAlta";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticulosVigentes();
-  const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/camara-alta", "/premium", "/mi-republica", "/cuenta", "/contacto", "/privacidad", "/terminos", "/cookies"];
+  const paths = ["", "/parlamento", "/quiniela", "/predicciones", "/ranking", "/tribunal-supremo", "/multiverso", "/bolsa-del-futbol", "/guerra-de-aficiones", "/laboratorio", "/resultados", "/calendario", "/tarjeta", "/articulos", "/camara-alta", "/premium", "/mi-republica", "/contacto", "/privacidad", "/terminos", "/cookies"];
   const main = paths.map((p) => ({
     url: `${site.url}${p}`,
     changeFrequency: p === "" ? ("daily" as const) : ("weekly" as const),

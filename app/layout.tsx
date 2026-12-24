@@ -36,16 +36,36 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: "LA REPÚBLICA DEL FÚTBOL", description: site.description, images: ["/opengraph-image"] },
   robots: { index: true, follow: true },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icon", sizes: "64x64", type: "image/png" }], apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }] },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: site.name,
-  url: site.url,
-  description: site.description,
-  inLanguage: "es-ES",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "La República del Fútbol",
+      alternateName: ["LA REPÚBLICA DEL FÚTBOL", "La Republica del Futbol"],
+      url: site.url,
+      description: site.description,
+      inLanguage: "es-ES",
+      publisher: { "@id": `${site.url}/#organizacion` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${site.url}/#organizacion`,
+      name: "La República del Fútbol",
+      url: site.url,
+      logo: `${site.url}/favicon.svg`,
+      sameAs: [
+        "https://www.instagram.com/larepublicadelfutbol.es",
+        "https://www.tiktok.com/@larepublicadelfutbol",
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

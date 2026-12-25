@@ -13,7 +13,7 @@ import {
   type ResultadoJuego,
   type Signo,
 } from "@/lib/juegos";
-import { awardPoints, esTablaInexistente, getEstadoJuego, saveEstadoJuego } from "@/lib/puntos";
+import { awardPoints, esRpcInexistente, esTablaInexistente, getEstadoJuego, saveEstadoJuego } from "@/lib/puntos";
 import { getProfile } from "@/lib/activity";
 import { getSupabase, supabaseConfigured, useSession } from "@/lib/supabase";
 import { usePremium } from "@/lib/premium";
@@ -121,12 +121,24 @@ export default function Quiniela({
     const supabase = getSupabase();
     if (!supabase) return;
     let alive = true;
-    supabase
-      .from("quinielas")
-      .select("picks")
-      .eq("user_id", user.id)
-      .eq("jornada_key", jornada)
-      .maybeSingle()
+    // comodin_usado existe tras aplicar cerrar-juego-servidor.sql; antes,
+    // la columna no está y se reintenta solo con picks.
+    const cargarPropia = async () => {
+      const conComodin = await supabase
+        .from("quinielas")
+        .select("picks, comodin_usado")
+        .eq("user_id", user.id)
+        .eq("jornada_key", jornada)
+        .maybeSingle();
+      if (!conComodin.error) return conComodin;
+      return supabase
+        .from("quinielas")
+        .select("picks")
+        .eq("user_id", user.id)
+        .eq("jornada_key", jornada)
+        .maybeSingle();
+    };
+    cargarPropia()
       .then(({ data, error }) => {
         if (!alive) return;
         if (error && esTablaInexistente(error)) setPreparacion(true);
@@ -134,26 +146,26 @@ export default function Quiniela({
           setPicks(data.picks as Picks);
           setPicksGuardados(data.picks as Picks);
           setGuardada(true);
+          if ((data as { comodin_usado?: boolean }).comodin_usado) setComodinUsado(true);
         } else if (!error) {
           // Quiniela guardada sin cuenta: al registrarse entra sola en la clasificación.
           const local = getEstadoJuego().quinielas[jornada];
           const clave = `${user.id}-${jornada}`;
           if (local && Object.keys(local).length > 0 && sincronizada.current !== clave) {
             sincronizada.current = clave;
-            supabase.from("quinielas").upsert(
-              {
-                user_id: user.id,
-                alias: alias || getProfile().alias || "Ciudadano de la República",
-                jornada_key: jornada,
-                picks: local,
-                puntos: aciertosQuiniela(local, resultados).puntos,
-                updated_at: new Date().toISOString(),
-              },
-              { onConflict: "user_id,jornada_key" }
-            ).then(({ error: errSync }) => {
+            // Solo insertar: una quiniela guardada ya no se edita desde el
+            // cliente (puntos los pone el servidor a 0). Si ya existía
+            // (23505), la de la cuenta manda y no es un error.
+            supabase.from("quinielas").insert({
+              user_id: user.id,
+              alias: alias || getProfile().alias || "Ciudadano de la República",
+              jornada_key: jornada,
+              picks: local,
+              puntos: 0,
+            }).then(({ error: errSync }) => {
               if (!alive) return;
               if (errSync && esTablaInexistente(errSync)) setPreparacion(true);
-              else if (!errSync) {
+              else if (!errSync || errSync.code === "23505") {
                 setMensaje("Tu quiniela ya está en tu cuenta y entra en la clasificación.");
                 cargarClasificacion();
               }
@@ -189,14 +201,14 @@ export default function Quiniela({
     (!guardada || cambiosTrasGuardar === 0 || (premium && !comodinUsado && cambiosTrasGuardar === 1));
 
   async function guardar() {
-    if (guardada && cambiosTrasGuardar > 0) {
+    const esComodin = guardada && cambiosTrasGuardar > 0;
+    if (esComodin) {
       // Solo el comodín Oro permite cambiar un pronóstico ya guardado.
       if (!premium || comodinUsado || cambiosTrasGuardar !== 1) return;
-      try {
-        window.localStorage.setItem(`lrf-comodin-${jornada}`, "1");
-      } catch { /* sin almacenamiento */ }
-      setComodinUsado(true);
     }
+    const claveCambiada = esComodin
+      ? partidos.find((p) => picks[p.clave] !== picksGuardados[p.clave])?.clave
+      : undefined;
     const estado = getEstadoJuego();
     saveEstadoJuego({ ...estado, quinielas: { ...estado.quinielas, [jornada]: picks } });
     setGuardada(true);
@@ -205,26 +217,77 @@ export default function Quiniela({
     let aviso = "Quiniela guardada en este navegador.";
     const supabase = getSupabase();
     if (supabase && user) {
-      const { error } = await supabase.from("quinielas").upsert(
-        {
+      const aliasCuenta = alias || getProfile().alias || "Ciudadano de la República";
+      if (esComodin) {
+        // Comodín Oro vía RPC: un solo cambio, registrado en servidor.
+        // Si la RPC aún no existe (SQL sin aplicar), se guarda como hasta
+        // ahora para no perder el cambio en esa ventana.
+        const { error } = claveCambiada
+          ? await supabase.rpc("usar_comodin", {
+              p_jornada: jornada,
+              p_clave: claveCambiada,
+              p_signo: picks[claveCambiada],
+            })
+          : { error: null };
+        if (error && esRpcInexistente(error)) {
+          const { error: errUpsert } = await supabase.from("quinielas").upsert(
+            {
+              user_id: user.id,
+              alias: aliasCuenta,
+              jornada_key: jornada,
+              picks,
+              puntos: miResumen.puntos,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "user_id,jornada_key" }
+          );
+          if (errUpsert && esTablaInexistente(errUpsert)) {
+            setPreparacion(true);
+            aviso = "Quiniela guardada en este navegador. La clasificación compartida está en preparación.";
+          } else if (errUpsert) {
+            aviso = "Quiniela guardada en este navegador; no se pudo sincronizar con tu cuenta ahora mismo.";
+          } else {
+            aviso = "Comodín Oro usado: pronóstico cambiado en tu cuenta.";
+            cargarClasificacion();
+          }
+        } else if (error) {
+          aviso = "No se pudo aplicar el comodín en tu cuenta; el cambio queda en este navegador.";
+        } else {
+          aviso = "Comodín Oro usado: pronóstico cambiado en tu cuenta.";
+          cargarClasificacion();
+        }
+        try {
+          window.localStorage.setItem(`lrf-comodin-${jornada}`, "1");
+        } catch { /* sin almacenamiento */ }
+        setComodinUsado(true);
+      } else {
+        // Guardar = insertar una vez; ya no se edita desde el cliente y
+        // los puntos de la fila los pone el servidor (trigger a 0).
+        const { error } = await supabase.from("quinielas").insert({
           user_id: user.id,
-          alias: alias || getProfile().alias || "Ciudadano de la República",
+          alias: aliasCuenta,
           jornada_key: jornada,
           picks,
-          puntos: miResumen.puntos,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,jornada_key" }
-      );
-      if (error && esTablaInexistente(error)) {
-        setPreparacion(true);
-        aviso = "Quiniela guardada en este navegador. La clasificación compartida está en preparación.";
-      } else if (error) {
-        aviso = "Quiniela guardada en este navegador; no se pudo sincronizar con tu cuenta ahora mismo.";
-      } else {
-        aviso = "Quiniela guardada en tu cuenta. Ya entras en la clasificación.";
-        cargarClasificacion();
+          puntos: 0,
+        });
+        if (error && esTablaInexistente(error)) {
+          setPreparacion(true);
+          aviso = "Quiniela guardada en este navegador. La clasificación compartida está en preparación.";
+        } else if (error && error.code === "23505") {
+          aviso = "Quiniela guardada en tu cuenta. Ya entras en la clasificación.";
+          cargarClasificacion();
+        } else if (error) {
+          aviso = "Quiniela guardada en este navegador; no se pudo sincronizar con tu cuenta ahora mismo.";
+        } else {
+          aviso = "Quiniela guardada en tu cuenta. Ya entras en la clasificación.";
+          cargarClasificacion();
+        }
       }
+    } else if (esComodin) {
+      try {
+        window.localStorage.setItem(`lrf-comodin-${jornada}`, "1");
+      } catch { /* sin almacenamiento */ }
+      setComodinUsado(true);
     }
     const sync = await awardPoints(`quiniela-${jornada}`, PUNTOS.quinielaGuardada);
     if (sync === "preparacion") setPreparacion(true);

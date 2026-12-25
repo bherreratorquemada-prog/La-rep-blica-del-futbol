@@ -13,10 +13,11 @@ import {
 } from "@/lib/juegos";
 import {
   awardPoints,
+  esRpcInexistente,
   esTablaInexistente,
   getEstadoJuego,
+  recargaOroSemanal,
   saveEstadoJuego,
-  syncSaldo,
   type ApuestaLocal,
 } from "@/lib/puntos";
 import { getProfile } from "@/lib/activity";
@@ -96,28 +97,20 @@ export default function Predicciones({
       for (const r of resueltas) {
         if (r.acierto) void awardPoints(`acierto-prediccion-${r.clave}`, PUNTOS.aciertoPrediccion);
       }
-      void syncSaldo(nuevoSaldo).then((s) => { if (s === "preparacion") setPreparacion(true); });
-      const supabase = getSupabase();
-      if (supabase && user) {
-        for (const r of resueltas) {
-          void supabase
-            .from("predicciones")
-            .update({ estado: r.acierto ? "acertada" : "fallada" })
-            .eq("user_id", user.id)
-            .eq("pregunta_key", r.clave)
-            .then(({ error }) => {
-              if (error && esTablaInexistente(error)) setPreparacion(true);
-            });
-        }
-      }
+      // El estado y el saldo de la cuenta ya no se editan desde el cliente
+      // (sin update de estado ni sync_saldo): la resolución local sirve
+      // para mostrar el resultado; el servidor cerrará los aciertos
+      // cuando los resultados vivan en BD.
       setMensaje(
         `Se han resuelto ${resueltas.length} predicción${resueltas.length === 1 ? "" : "es"} con resultados reales. Tu saldo es ahora de ${nuevoSaldo.toLocaleString("es-ES")} puntos.`
       );
     }
     resolviendo.current = false;
-  }, [apuestas, preguntasBase, preguntasOro, resultados, saldo, user]);
+  }, [apuestas, preguntasBase, preguntasOro, resultados, saldo]);
 
   // Recarga semanal Oro: +500 puntos de saldo una vez por semana ISO.
+  // Se registra en servidor (recarga_oro_semanal, un solo uso por semana);
+  // si la RPC aún no existe, queda la recarga local de siempre.
   useEffect(() => {
     if (!premium || saldo === null) return;
     const semana = jornadaKeyDe(partidos);
@@ -132,7 +125,9 @@ export default function Predicciones({
     const nuevoSaldo = estado.saldo + RECARGA_SEMANAL_PREMIUM;
     saveEstadoJuego({ ...estado, saldo: nuevoSaldo });
     setSaldo(nuevoSaldo);
-    void syncSaldo(nuevoSaldo);
+    // jornadaKeyDe da "jornada-2026-W52"; la RPC espera "2026-W52".
+    const semanaIso = semana.replace(/^jornada-/, "");
+    if (/^\d{4}-W\d{2}$/.test(semanaIso)) void recargaOroSemanal(semanaIso);
     setMensaje(
       `Recarga Oro de la semana: +${RECARGA_SEMANAL_PREMIUM} puntos de saldo por ser Ciudadano de Oro.`
     );
@@ -200,24 +195,38 @@ export default function Predicciones({
     let aviso = `Predicción guardada: ${puntos} puntos en juego. Si aciertas recibes ${puntos * (esOro ? 3 : 2)}; si fallas, los pierdes.`;
     const supabase = getSupabase();
     if (supabase && user) {
-      const { error } = await supabase.from("predicciones").insert({
-        user_id: user.id,
-        alias: alias || getProfile().alias || "Ciudadano de la República",
-        pregunta_key: clave,
-        eleccion,
-        puntos_apostados: puntos,
-        estado: "pendiente",
+      // Apostar pasa por RPC: el servidor comprueba el saldo antes de
+      // insertar. Si la RPC aún no existe (SQL sin aplicar), se inserta
+      // como hasta ahora para no perder la sincronización en la ventana
+      // entre desplegar este cliente y aplicar el SQL.
+      const aliasCuenta = alias || getProfile().alias || "Ciudadano de la República";
+      const { error } = await supabase.rpc("apostar_prediccion", {
+        p_pregunta: clave,
+        p_eleccion: eleccion,
+        p_puntos: puntos,
+        p_alias: aliasCuenta,
       });
-      if (error && esTablaInexistente(error)) {
-        setPreparacion(true);
-        aviso += " La sincronización con tu cuenta está en preparación; queda guardada en este navegador.";
+      if (error && esRpcInexistente(error)) {
+        const { error: errInsert } = await supabase.from("predicciones").insert({
+          user_id: user.id,
+          alias: aliasCuenta,
+          pregunta_key: clave,
+          eleccion,
+          puntos_apostados: puntos,
+          estado: "pendiente",
+        });
+        if (errInsert && esTablaInexistente(errInsert)) {
+          setPreparacion(true);
+          aviso += " La sincronización con tu cuenta está en preparación; queda guardada en este navegador.";
+        } else if (errInsert) {
+          aviso += " No se pudo sincronizar con tu cuenta ahora mismo; queda guardada en este navegador.";
+        }
       } else if (error) {
         aviso += " No se pudo sincronizar con tu cuenta ahora mismo; queda guardada en este navegador.";
       }
     }
     const sync = await awardPoints(`prediccion-${clave}`, PUNTOS.prediccion);
     if (sync === "preparacion") setPreparacion(true);
-    void syncSaldo(nuevoSaldo);
     setMensaje(`${aviso} +${PUNTOS.prediccion} puntos de ciudadano por predecir.`);
   }
 

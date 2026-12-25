@@ -128,16 +128,40 @@ export async function awardPoints(claveAccion: string, puntosBase: number): Prom
   return "sincronizado";
 }
 
-/** Guarda el saldo de predicciones en public.puntos.detalle (si hay sesión y tabla). */
-export async function syncSaldo(saldo: number): Promise<ResultadoSync> {
-  const supabase = getSupabase();
-  if (!supabase) return "local";
-  const { data: sesion } = await supabase.auth.getSession();
-  const user = sesion.session?.user;
-  if (!user) return "local";
+/** ¿El error es «esa RPC aún no existe» (SQL de servidor sin aplicar)? */
+export function esRpcInexistente(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === "PGRST202" || esTablaInexistente(error);
+}
 
-  const alias = getProfile().alias || "Ciudadano de la República";
-  const { error } = await supabase.rpc("sync_saldo", { p_saldo: saldo, p_alias: alias });
-  if (error) return esTablaInexistente(error) || error.code === "PGRST202" ? "preparacion" : "error";
-  return "sincronizado";
+/**
+ * Saldo de predicciones calculado en servidor (RPC mi_saldo, ver
+ * supabase/cerrar-juego-servidor.sql). El cliente ya NO fija su saldo:
+ * sync_saldo desapareció. Devuelve null sin sesión o si la RPC aún no
+ * existe; en ese caso manda el saldo local, como hasta ahora.
+ */
+export async function miSaldoServidor(): Promise<number | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data: sesion } = await supabase.auth.getSession();
+  if (!sesion.session?.user) return null;
+  const { data, error } = await supabase.rpc("mi_saldo");
+  if (error || typeof data !== "number") return null;
+  return data;
+}
+
+/**
+ * Recarga Oro semanal registrada en servidor (una por semana ISO,
+ * formato "2026-W52"). Devuelve el saldo de servidor o null si la RPC
+ * aún no existe o la suscripción no consta activa en servidor; el
+ * cliente mantiene entonces su recarga local de siempre.
+ */
+export async function recargaOroSemanal(semanaIso: string): Promise<number | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data: sesion } = await supabase.auth.getSession();
+  if (!sesion.session?.user) return null;
+  const { data, error } = await supabase.rpc("recarga_oro_semanal", { p_semana: semanaIso });
+  if (error || typeof data !== "number") return null;
+  return data;
 }
